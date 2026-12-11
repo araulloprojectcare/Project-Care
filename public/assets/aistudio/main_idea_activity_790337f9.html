@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Idea vs. Single Detail: Detective Academy</title>
+    <!-- Google Fonts for Accessibility and Readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f4f7fe;
+            --card-bg: #ffffff;
+            --primary: #4361ee;
+            --primary-dark: #3730a3;
+            --secondary: #3a0ca3;
+            --accent: #ffb703;
+            --accent-green: #2ec4b6;
+            --danger: #e63946;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-radius: 16px;
+            --box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            --font-main: 'Lexend', sans-serif;
+            --font-heading: 'Fredoka', cursive, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 15px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Card Panels */
+        .panel {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+        }
+
+        h1 { font-size: 2.2rem; text-align: center; }
+        h2 { font-size: 1.6rem; }
+        p { margin-bottom: 15px; font-size: 1.05rem; }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-dark);
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: #0f172a;
+        }
+
+        .btn-accent:hover {
+            background-color: #f59e0b;
+        }
+
+        .btn-success {
+            background-color: var(--accent-green);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* Header Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Timer Pulse */
+        .timer-warning {
+            color: #f87171 !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Question Elements */
+        .passage-box {
+            background-color: #f8fafc;
+            border-left: 6px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .passage-box mark.highlight {
+            background-color: #fef08a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .tool-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px 20px;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+            transform: translateY(-1px);
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background-color: #dbeafe;
+        }
+
+        .option-btn.correct {
+            border-color: var(--accent-green);
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger);
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .option-btn .letter {
+            font-weight: 800;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 6px;
+            margin-right: 12px;
+            color: var(--primary-dark);
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct .letter {
+            background: #10b981;
+            color: white;
+        }
+
+        .option-btn.incorrect .letter {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Feedback Modal/Box */
+        .feedback-box {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+        }
+
+        .feedback-box.correct {
+            background-color: #d1fae5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .feedback-box.incorrect {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        /* Dashboard & Report */
+        .score-card {
+            text-align: center;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .score-big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: var(--font-heading);
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .level-independent { background: #d1fae5; color: #065f46; }
+        .level-instructional { background: #fef3c7; color: #92400e; }
+        .level-frustration { background: #fee2e2; color: #991b1b; }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 8px 0 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        table.report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+
+        table.report-table th, table.report-table td {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            text-align: left;
+        }
+
+        table.report-table th {
+            background-color: #f1f5f9;
+            color: var(--primary-dark);
+        }
+
+        /* Printable Styles */
+        @media print {
+            body {
+                background: white;
+                color: black;
+                padding: 0;
+            }
+            .panel {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+        }
+
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 1. REGISTRATION PANEL -->
+    <div id="registration-panel" class="panel">
+        <h1>🕵️‍♂️ Main Idea vs. Single Detail</h1>
+        <p style="text-align: center; color: var(--text-muted);">Detective Academy • Target Intervention Module</p>
+        
+        <div style="background: #e0f2fe; padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 4px solid var(--primary);">
+            <strong>💡 Detective Goal:</strong> Learn to spot the <strong>Main Idea</strong> (what the whole text is mostly about) and eliminate choices that are <strong>Single Details</strong> (only one small piece).
+        </div>
+
+        <form id="registration-form">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="student-name">Student Full Name *</label>
+                    <input type="text" id="student-name" placeholder="e.g. Maria Santos" required>
+                </div>
+                <div class="form-group">
+                    <label for="student-id">Student ID / LRN</label>
+                    <input type="text" id="student-id" placeholder="e.g. 123456789">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="grade-section">Grade & Section *</label>
+                    <input type="text" id="grade-section" placeholder="e.g. Grade 7 - Sampaguita" required>
+                </div>
+                <div class="form-group">
+                    <label for="teacher-name">Teacher Name</label>
+                    <input type="text" id="teacher-name" placeholder="e.g. Mrs. Maure">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="timer-select">⏱️ Game Timer Mode</label>
+                <select id="timer-select">
+                    <option value="300">5 Minutes (Standard Challenge)</option>
+                    <option value="600">10 Minutes (Extended Support)</option>
+                    <option value="180">3 Minutes (Fast Detective Speed)</option>
+                    <option value="0">Untimed Mode (Take Your Time)</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 10px; font-size: 1.2rem;">
+                🚀 Start Game Quest
+            </button>
+        </form>
+    </div>
+
+    <!-- 2. GAME PLAY PANEL -->
+    <div id="game-panel" class="panel hidden">
+        <!-- Top Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                👤 <span id="display-student-name">Student</span>
+            </div>
+            <div class="stat-item">
+                ⭐ Score: <span id="current-score" class="badge">0</span>
+            </div>
+            <div class="stat-item">
+                🔥 Streak: <span id="current-streak" class="badge">0</span>
+            </div>
+            <div class="stat-item">
+                ⏱️ Time: <span id="timer-display" class="badge">05:00</span>
+            </div>
+        </div>
+
+        <!-- Progress Tracker -->
+        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; color: var(--text-muted);">
+            <span>Item <span id="current-item-num">1</span> of <span id="total-items-num">10</span></span>
+            <span id="category-tag">Part 1: Single Details</span>
+        </div>
+        <div class="progress-bar-container">
+            <div id="progress-bar" class="progress-fill"></div>
+        </div>
+
+        <!-- Reading Assistance Tools -->
+        <div class="tool-bar">
+            <button id="btn-tts" class="btn btn-secondary" onclick="readPassageAloud()">
+                🔊 Read Aloud
+            </button>
+            <button id="btn-highlight" class="btn btn-accent" onclick="toggleHighlightClues()">
+                🔍 Highlight Main Idea Clue
+            </button>
+        </div>
+
+        <!-- Passage Box -->
+        <div id="passage-container" class="passage-box">
+            Loading question passage...
+        </div>
+
+        <p style="font-weight: 700; margin-bottom: 12px; color: var(--primary-dark);" id="question-prompt">
+            Which choice is the MAIN IDEA (not just a single detail)?
+        </p>
+
+        <!-- Options A-D -->
+        <div class="options-grid" id="options-container">
+            <!-- Dynamic Buttons Generated Here -->
+        </div>
+
+        <!-- Immediate Feedback Display -->
+        <div id="feedback-container" class="feedback-box hidden"></div>
+
+        <!-- Next Action Button -->
+        <button id="btn-next" class="btn btn-primary btn-block hidden" onclick="nextQuestion()">
+            Next Question ➔
+        </button>
+    </div>
+
+    <!-- 3. DASHBOARD / RESULTS PANEL -->
+    <div id="dashboard-panel" class="panel hidden">
+        <h1>🎉 Quest Completed!</h1>
+        <p style="text-align: center; color: var(--text-muted);">Detective Performance & Assessment Dashboard</p>
+
+        <div class="score-card">
+            <div>Final Score</div>
+            <div class="score-big" id="final-score-text">0 / 10</div>
+            <div id="percentage-text" style="font-size: 1.3rem; font-weight: 700; color: var(--text-dark);">0%</div>
+            <div id="proficiency-badge" class="level-badge level-frustration">Frustration Level</div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 20px;">
+            <div style="background: #f1f5f9; padding: 15px; border-radius: 10px;">
+                <strong>⏱️ Total Time Spent:</strong> <span id="time-spent-text">00:00</span>
+            </div>
+            <div style="background: #f1f5f9; padding: 15px; border-radius: 10px;">
+                <strong>💡 Clue Hints Used:</strong> <span id="hints-used-text">0</span>
+            </div>
+        </div>
+
+        <h3>📊 Diagnostic Summary</h3>
+        <p id="diagnostic-feedback-text" style="background: #e0f2fe; padding: 15px; border-radius: 10px; border-left: 4px solid var(--primary);">
+            Diagnostic insights will appear here...
+        </p>
+
+        <h3 style="margin-top: 25px;">📋 Item Response Breakdown</h3>
+        <div style="overflow-x: auto;">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Passage Topic</th>
+                        <th>Your Answer</th>
+                        <th>Correct Answer</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="report-table-body">
+                    <!-- Dynamic Report Rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Download & Print Actions -->
+        <div class="no-print" style="margin-top: 25px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="btn btn-success" onclick="downloadCSV()">
+                📥 Download Excel/CSV Report
+            </button>
+            <button class="btn btn-accent" onclick="window.print()">
+                🖨️ Print / Save PDF Certificate
+            </button>
+            <button class="btn btn-secondary" onclick="restartGame()">
+                🔄 Play Again
+            </button>
+        </div>
+
+        <!-- Printable Certificate Footer -->
+        <div class="print-only" style="margin-top: 40px; text-align: center; border-top: 2px dashed #94a3b8; padding-top: 20px;">
+            <p><strong>Certified by Teacher:</strong> ___________________________</p>
+            <p>Date Generated: <span id="print-date"></span></p>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // ---------------------------------------------------------
+    // GAME QUESTION DATABASE (Main Idea vs. Single Detail)
+    // ---------------------------------------------------------
+    const questionsDatabase = [
+        {
+            id: 1,
+            category: "Part 1: Spot the Main Idea",
+            passage: "Dogs need proper care to stay healthy. They must have fresh water every day. Dogs also need healthy food and regular outdoor exercise.",
+            highlightedPassage: "<mark class='highlight'>Dogs need proper care to stay healthy.</mark> They must have fresh water every day. Dogs also need healthy food and regular outdoor exercise.",
+            options: [
+                { letter: "A", text: "Dogs need fresh water every day.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Dogs need proper care to stay healthy.", isCorrect: true, type: "Main Idea" },
+                { letter: "C", text: "Dogs like to run outside.", isCorrect: false, type: "Single Detail" },
+                { letter: "D", text: "Water is cold and clean.", isCorrect: false, type: "Off-topic" }
+            ],
+            explanation: "Option B covers the ENTIRE text. Options A and C are only single details."
+        },
+        {
+            id: 2,
+            category: "Part 1: Spot the Main Idea",
+            passage: "Eating fresh fruits keeps your body strong. Apples give you energy to play. Bananas have vitamins that protect you from getting sick. Oranges help your body heal quickly.",
+            highlightedPassage: "<mark class='highlight'>Eating fresh fruits keeps your body strong.</mark> Apples give you energy to play. Bananas have vitamins that protect you from getting sick. Oranges help your body heal quickly.",
+            options: [
+                { letter: "A", text: "Bananas have good vitamins.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Apples give you energy.", isCorrect: false, type: "Single Detail" },
+                { letter: "C", text: "Fresh fruits help keep your body strong.", isCorrect: true, type: "Main Idea" },
+                { letter: "D", text: "Oranges taste very sweet.", isCorrect: false, type: "Off-topic" }
+            ],
+            explanation: "Option C is the main idea. Bananas and apples are just specific examples (single details)."
+        },
+        {
+            id: 3,
+            category: "Part 1: Spot the Main Idea",
+            passage: "Trees help our community in many important ways. They clean the air we breathe. Trees provide safe homes for birds. They also give us cool shade on hot sunny days.",
+            highlightedPassage: "<mark class='highlight'>Trees help our community in many important ways.</mark> They clean the air we breathe. Trees provide safe homes for birds. They also give us cool shade on hot sunny days.",
+            options: [
+                { letter: "A", text: "Trees help our community in many ways.", isCorrect: true, type: "Main Idea" },
+                { letter: "B", text: "Birds build nests in tree branches.", isCorrect: false, type: "Single Detail" },
+                { letter: "C", text: "Trees give us cool shade from the sun.", isCorrect: false, type: "Single Detail" },
+                { letter: "D", text: "The sun is very bright in summer.", isCorrect: false, type: "Off-topic" }
+            ],
+            explanation: "Option A summarizes the whole paragraph. Shade and bird nests are single details."
+        },
+        {
+            id: 4,
+            category: "Part 2: Eliminate Detail Distractors",
+            passage: "Washing your hands keeps you clean and healthy. Soap kills bad germs on your skin. Running water washes all the dirt away. Handwashing stops sickness from spreading.",
+            highlightedPassage: "<mark class='highlight'>Washing your hands keeps you clean and healthy.</mark> Soap kills bad germs on your skin. Running water washes all the dirt away. Handwashing stops sickness from spreading.",
+            options: [
+                { letter: "A", text: "Soap kills bad germs on your skin.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Handwashing keeps you clean and healthy.", isCorrect: true, type: "Main Idea" },
+                { letter: "C", text: "Water comes out of the faucet.", isCorrect: false, type: "Off-topic" },
+                { letter: "D", text: "Sickness makes people stay in bed.", isCorrect: false, type: "Off-topic" }
+            ],
+            explanation: "Option B is the main idea. Option A is a single detail about soap."
+        },
+        {
+            id: 5,
+            category: "Part 2: Eliminate Detail Distractors",
+            passage: "Libraries offer many helpful services to students. You can borrow books for free. They have quiet rooms for studying. Libraries also provide free internet access.",
+            highlightedPassage: "<mark class='highlight'>Libraries offer many helpful services to students.</mark> You can borrow books for free. They have quiet rooms for studying. Libraries also provide free internet access.",
+            options: [
+                { letter: "A", text: "Libraries provide free internet access.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Books have colorful paper covers.", isCorrect: false, type: "Off-topic" },
+                { letter: "C", text: "Libraries offer many helpful services.", isCorrect: true, type: "Main Idea" },
+                { letter: "D", text: "You can study quietly in a room.", isCorrect: false, type: "Single Detail" }
+            ],
+            explanation: "Option C covers all services. Internet and quiet rooms are individual details."
+        },
+        {
+            id: 6,
+            category: "Part 2: Eliminate Detail Distractors",
+            passage: "Bicycles are great for travel and exercise. Riding a bike builds strong leg muscles. Bikes do not use gas, so they keep the air clean. Traveling by bike is also fun.",
+            highlightedPassage: "<mark class='highlight'>Bicycles are great for travel and exercise.</mark> Riding a bike builds strong leg muscles. Bikes do not use gas, so they keep the air clean. Traveling by bike is also fun.",
+            options: [
+                { letter: "A", text: "Bikes build strong leg muscles.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Bicycles do not use gas.", isCorrect: false, type: "Single Detail" },
+                { letter: "C", text: "Bicycles are great for travel and health.", isCorrect: true, type: "Main Idea" },
+                { letter: "D", text: "Cars need fuel to drive fast.", isCorrect: false, type: "Off-topic" }
+            ],
+            explanation: "Option C is the main idea. Leg muscles and gas are single details."
+        },
+        {
+            id: 7,
+            category: "Part 2: Eliminate Detail Distractors",
+            passage: "Firefighters do many hard jobs to protect our town. They put out dangerous fires in homes. They save people trapped in car accidents. Firefighters also teach children fire safety.",
+            highlightedPassage: "<mark class='highlight'>Firefighters do many hard jobs to protect our town.</mark> They put out dangerous fires in homes. They save people trapped in car accidents. Firefighters also teach children fire safety.",
+            options: [
+                { letter: "A", text: "Firefighters work hard to keep people safe.", isCorrect: true, type: "Main Idea" },
+                { letter: "B", text: "Firefighters put out home fires.", isCorrect: false, type: "Single Detail" },
+                { letter: "C", text: "Fire trucks carry long ladders.", isCorrect: false, type: "Off-topic" },
+                { letter: "D", text: "Firefighters teach safety lessons at school.", isCorrect: false, type: "Single Detail" }
+            ],
+            explanation: "Option A is the main idea covering all firefighter duties."
+        },
+        {
+            id: 8,
+            category: "Part 3: Advanced Detail Discrimination",
+            passage: "Breakfast gives your body what it needs for a great day. Morning food gives your brain energy to learn. It keeps you from feeling tired during class. Eating breakfast also helps you stay in a happy mood.",
+            highlightedPassage: "<mark class='highlight'>Breakfast gives your body what it needs for a great day.</mark> Morning food gives your brain energy to learn. It keeps you from feeling tired during class. Eating breakfast also helps you stay in a happy mood.",
+            options: [
+                { letter: "A", text: "Morning food gives your brain energy.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Breakfast gives your body energy and focus for the day.", isCorrect: true, type: "Main Idea" },
+                { letter: "C", text: "Breakfast stops you from feeling tired.", isCorrect: false, type: "Single Detail" },
+                { letter: "D", text: "School starts early in the morning.", isCorrect: false, type: "Off-topic" }
+            ],
+            explanation: "Option B summarizes all benefits of breakfast."
+        },
+        {
+            id: 9,
+            category: "Part 3: Advanced Detail Discrimination",
+            passage: "Wearing a seatbelt in a car is very important. It holds you safely in your seat if the car stops fast. Seatbelts protect your head and body from injuries. Wearing one saves many lives every day.",
+            highlightedPassage: "<mark class='highlight'>Wearing a seatbelt in a car is very important.</mark> It holds you safely in your seat if the car stops fast. Seatbelts protect your head and body from injuries. Wearing one saves many lives every day.",
+            options: [
+                { letter: "A", text: "Cars can stop very fast.", isCorrect: false, type: "Off-topic" },
+                { letter: "B", text: "Seatbelts hold you in your seat.", isCorrect: false, type: "Single Detail" },
+                { letter: "C", text: "Seatbelts protect your body and keep you safe.", isCorrect: true, type: "Main Idea" },
+                { letter: "D", text: "Seatbelts protect your head from injury.", isCorrect: false, type: "Single Detail" }
+            ],
+            explanation: "Option C explains the overarching message of seatbelt safety."
+        },
+        {
+            id: 10,
+            category: "Part 3: Advanced Detail Discrimination",
+            passage: "Planting garden flowers makes our school look wonderful. Red roses add bright colors near the entrance. Yellow sunflowers make the walkways look welcoming. Fresh flowers also attract colorful butterflies.",
+            highlightedPassage: "<mark class='highlight'>Planting garden flowers makes our school look wonderful.</mark> Red roses add bright colors near the entrance. Yellow sunflowers make the walkways look welcoming. Fresh flowers also attract colorful butterflies.",
+            options: [
+                { letter: "A", text: "Red roses add color to the entrance.", isCorrect: false, type: "Single Detail" },
+                { letter: "B", text: "Butterflies like to visit flowers.", isCorrect: false, type: "Single Detail" },
+                { letter: "C", text: "Sunflowers grow tall and yellow.", isCorrect: false, type: "Single Detail" },
+                { letter: "D", text: "Planting flowers makes our school look beautiful.", isCorrect: true, type: "Main Idea" }
+            ],
+            explanation: "Option D is the main idea. Roses, sunflowers, and butterflies are single details."
+        }
+    ];
+
+    // ---------------------------------------------------------
+    // GAME STATE VARIABLES
+    // ---------------------------------------------------------
+    let studentData = {};
+    let currentItemIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let userAnswers = [];
+    let timerSeconds = 300;
+    let initialTimerSetting = 300;
+    let timerInterval = null;
+    let startTime = null;
+    let endTime = null;
+    let hintsUsedCount = 0;
+    let isClueHighlighted = false;
+
+    // ---------------------------------------------------------
+    // DOM ELEMENTS
+    // ---------------------------------------------------------
+    const registrationPanel = document.getElementById('registration-panel');
+    const gamePanel = document.getElementById('game-panel');
+    const dashboardPanel = document.getElementById('dashboard-panel');
+    const registrationForm = document.getElementById('registration-form');
+
+    // ---------------------------------------------------------
+    // INITIALIZATION & EVENT LISTENERS
+    // ---------------------------------------------------------
+    registrationForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        studentData = {
+            name: document.getElementById('student-name').value,
+            id: document.getElementById('student-id').value || 'N/A',
+            gradeSection: document.getElementById('grade-section').value,
+            teacher: document.getElementById('teacher-name').value || 'N/A'
+        };
+
+        initialTimerSetting = parseInt(document.getElementById('timer-select').value);
+        timerSeconds = initialTimerSetting;
+
+        // UI Setup
+        document.getElementById('display-student-name').innerText = studentData.name;
+        document.getElementById('total-items-num').innerText = questionsDatabase.length;
+
+        registrationPanel.classList.add('hidden');
+        gamePanel.classList.remove('hidden');
+
+        startTime = new Date();
+        startTimer();
+        loadQuestion();
+    });
+
+    // ---------------------------------------------------------
+    // TIMER ENGINE
+    // ---------------------------------------------------------
+    function startTimer() {
+        if (initialTimerSetting === 0) {
+            document.getElementById('timer-display').innerText = "Untimed";
+            return;
+        }
+
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            updateTimerDisplay();
+
+            if (timerSeconds <= 30) {
+                document.getElementById('timer-display').classList.add('timer-warning');
+            }
+
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                finishGame(true); // Time's up
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(timerSeconds / 60);
+        const secs = timerSeconds % 60;
+        document.getElementById('timer-display').innerText = 
+            `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // ---------------------------------------------------------
+    // QUESTION RENDERING & TTS
+    // ---------------------------------------------------------
+    function loadQuestion() {
+        const currentQ = questionsDatabase[currentItemIndex];
+        isClueHighlighted = false;
+
+        document.getElementById('current-item-num').innerText = currentItemIndex + 1;
+        document.getElementById('category-tag').innerText = currentQ.category;
+        document.getElementById('progress-bar').style.width = `${((currentItemIndex) / questionsDatabase.length) * 100}%`;
+
+        // Render Passage
+        document.getElementById('passage-container').innerHTML = currentQ.passage;
+
+        // Render Options A-D
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        currentQ.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.onclick = () => selectOption(opt);
+            btn.innerHTML = `
+                <span class="letter">${opt.letter}</span>
+                <span>${opt.text}</span>
+            `;
+            optionsContainer.appendChild(btn);
+        });
+
+        // Hide Next & Feedback
+        document.getElementById('feedback-container').classList.add('hidden');
+        document.getElementById('btn-next').classList.add('hidden');
+    }
+
+    function toggleHighlightClues() {
+        const currentQ = questionsDatabase[currentItemIndex];
+        const passageBox = document.getElementById('passage-container');
+
+        if (!isClueHighlighted) {
+            passageBox.innerHTML = currentQ.highlightedPassage;
+            isClueHighlighted = true;
+            hintsUsedCount++;
+        } else {
+            passageBox.innerHTML = currentQ.passage;
+            isClueHighlighted = false;
+        }
+    }
+
+    function readPassageAloud() {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel(); // Stop ongoing speech
+            const currentQ = questionsDatabase[currentItemIndex];
+            
+            let textToRead = currentQ.passage + ". ";
+            currentQ.options.forEach(opt => {
+                textToRead += `Option ${opt.letter}: ${opt.text}. `;
+            });
+
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.rate = 0.85; // Slow for frustration readers
+            utterance.pitch = 1.0;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Text-to-speech is not supported in this browser.");
+        }
+    }
+
+    // ---------------------------------------------------------
+    // ANSWER SELECTION & EVALUATION
+    // ---------------------------------------------------------
+    function selectOption(selectedOpt) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+        const currentQ = questionsDatabase[currentItemIndex];
+        const optionBtns = document.querySelectorAll('.option-btn');
+
+        // Disable all option buttons
+        optionBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+        const isCorrect = selectedOpt.isCorrect;
+
+        // Highlight correct and incorrect choices
+        optionBtns.forEach((btn, idx) => {
+            const opt = currentQ.options[idx];
+            if (opt.isCorrect) {
+                btn.classList.add('correct');
+            } else if (opt.letter === selectedOpt.letter) {
+                btn.classList.add('incorrect');
+            }
+        });
+
+        // Update Stats
+        if (isCorrect) {
+            score++;
+            streak++;
+            document.getElementById('current-score').innerText = score;
+            document.getElementById('current-streak').innerText = streak;
+        } else {
+            streak = 0;
+            document.getElementById('current-streak').innerText = streak;
+        }
+
+        // Record User Answer
+        userAnswers.push({
+            itemId: currentQ.id,
+            category: currentQ.category,
+            topic: currentQ.passage.substring(0, 30) + "...",
+            selectedLetter: selectedOpt.letter,
+            selectedText: selectedOpt.text,
+            correctLetter: currentQ.options.find(o => o.isCorrect).letter,
+            correctText: currentQ.options.find(o => o.isCorrect).text,
+            isCorrect: isCorrect,
+            optionType: selectedOpt.type
+        });
+
+        // Show Feedback
+        const feedbackContainer = document.getElementById('feedback-container');
+        feedbackContainer.classList.remove('hidden', 'correct', 'incorrect');
+        feedbackContainer.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+        feedbackContainer.innerHTML = isCorrect 
+            ? `<strong>🎉 Correct Detective Choice!</strong><br>${currentQ.explanation}`
+            : `<strong>❌ Oops! You chose a ${selectedOpt.type}.</strong><br>${currentQ.explanation}`;
+
+        document.getElementById('btn-next').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        currentItemIndex++;
+        if (currentItemIndex < questionsDatabase.length) {
+            loadQuestion();
+        } else {
+            finishGame(false);
+        }
+    }
+
+    // ---------------------------------------------------------
+    // END GAME & DASHBOARD GENERATION
+    // ---------------------------------------------------------
+    function finishGame(isTimedOut) {
+        clearInterval(timerInterval);
+        endTime = new Date();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+        gamePanel.classList.add('hidden');
+        dashboardPanel.classList.remove('hidden');
+
+        // Calculate Stats
+        const percentage = Math.round((score / questionsDatabase.length) * 100);
+        const timeDiffSeconds = Math.round((endTime - startTime) / 1000);
+        const minsSpent = Math.floor(timeDiffSeconds / 60);
+        const secsSpent = timeDiffSeconds % 60;
+        const formattedTimeSpent = `${minsSpent.toString().padStart(2, '0')}:${secsSpent.toString().padStart(2, '0')}`;
+
+        // Populate Scores
+        document.getElementById('final-score-text').innerText = `${score} / ${questionsDatabase.length}`;
+        document.getElementById('percentage-text').innerText = `${percentage}% Accuracy`;
+        document.getElementById('time-spent-text').innerText = formattedTimeSpent;
+        document.getElementById('hints-used-text').innerText = hintsUsedCount;
+        document.getElementById('print-date').innerText = new Date().toLocaleDateString();
+
+        // Reading Level Badge & Feedback
+        const badgeElem = document.getElementById('proficiency-badge');
+        const feedbackElem = document.getElementById('diagnostic-feedback-text');
+
+        if (percentage >= 80) {
+            badgeElem.className = "level-badge level-independent";
+            badgeElem.innerText = "Independent Level (Mastered)";
+            feedbackElem.innerText = "Excellent work! You can easily distinguish between overarching Main Ideas and single supporting details.";
+        } else if (percentage >= 50) {
+            badgeElem.className = "level-badge level-instructional";
+            badgeElem.innerText = "Instructional Level (Developing)";
+            feedbackElem.innerText = "Good effort! You understand main topics but sometimes get tricked by single detail options. Try asking: 'Does this cover the whole story?'";
+        } else {
+            badgeElem.className = "level-badge level-frustration";
+            badgeElem.innerText = "Frustration Level (Needs Support)";
+            feedbackElem.innerText = "Keep practicing! You often pick single details instead of the main idea. Use the Highlight Clues tool and read-aloud support in your next attempt.";
+        }
+
+        // Render Table Breakdown
+        const tableBody = document.getElementById('report-table-body');
+        tableBody.innerHTML = '';
+
+        userAnswers.forEach((ans, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td>${ans.topic}</td>
+                <td><strong>${ans.selectedLetter}</strong> - ${ans.selectedText}</td>
+                <td><strong>${ans.correctLetter}</strong> - ${ans.correctText}</td>
+                <td>${ans.isCorrect ? '✅ Correct' : '❌ ' + ans.optionType}</td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    }
+
+    // ---------------------------------------------------------
+    // EXPORTS (CSV DOWNLOAD & RESTART)
+    // ---------------------------------------------------------
+    function downloadCSV() {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "Student Name,LRN/ID,Grade & Section,Teacher,Score,Percentage,Time Spent,Item #,Selected Letter,Selected Text,Correct Letter,Is Correct,Error Category\n";
+
+        const timeSpent = document.getElementById('time-spent-text').innerText;
+        const percentage = Math.round((score / questionsDatabase.length) * 100);
+
+        userAnswers.forEach((ans, idx) => {
+            const row = [
+                `"${studentData.name}"`,
+                `"${studentData.id}"`,
+                `"${studentData.gradeSection}"`,
+                `"${studentData.teacher}"`,
+                `${score}/${questionsDatabase.length}`,
+                `${percentage}%`,
+                `"${timeSpent}"`,
+                `${idx + 1}`,
+                `"${ans.selectedLetter}"`,
+                `"${ans.selectedText.replace(/"/g, '""')}"`,
+                `"${ans.correctLetter}"`,
+                `${ans.isCorrect ? 'TRUE' : 'FALSE'}`,
+                `"${ans.isCorrect ? 'None' : ans.optionType}"`
+            ].join(",");
+            csvContent += row + "\n";
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Main_Idea_Report_${studentData.name.replace(/\s+/g, '_')}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function restartGame() {
+        currentItemIndex = 0;
+        score = 0;
+        streak = 0;
+        userAnswers = [];
+        hintsUsedCount = 0;
+
+        document.getElementById('current-score').innerText = '0';
+        document.getElementById('current-streak').innerText = '0';
+
+        dashboardPanel.classList.add('hidden');
+        registrationPanel.classList.remove('hidden');
+    }
+</script>
+
+</body>
+</html>

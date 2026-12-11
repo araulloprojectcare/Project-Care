@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identifying the Main Idea - Pre-Assessment & Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for dyslexic-friendly / clear legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            background-color: #f0fdf4;
+            color: #1e293b;
+        }
+        .highlight-clue {
+            background-color: #fef08a;
+            font-weight: 600;
+            padding: 0 4px;
+            border-radius: 4px;
+            box-shadow: 0 0 0 2px #fde047;
+        }
+        .option-card:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .option-card.selected {
+            border-color: #2563eb;
+            background-color: #dbeafe;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Dedicated Print Stylesheet for Clean PDF Exports */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border, .border-2 {
+                border-color: #cbd5e1 !important;
+            }
+            #resultsView {
+                display: block !important;
+            }
+            .dashboard-card {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-emerald-100 px-4 py-3 sticky top-0 z-50 no-print">
+        <div class="max-w-5xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="p-2 bg-emerald-500 text-white rounded-xl shadow-sm">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-slate-800 leading-tight">Reading Quest</h1>
+                    <p class="text-xs text-emerald-600 font-semibold tracking-wide uppercase">Main Idea Pre-Assessment & Dashboard</p>
+                </div>
+            </div>
+            
+            <!-- Controls: Speech Audio Toggle -->
+            <div class="flex items-center gap-2">
+                <button id="toggleTTS" onclick="toggleReadAloud()" class="flex items-center gap-2 px-3 py-1.5 text-sm font-semibold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition">
+                    <i id="ttsIcon" class="fa-solid fa-volume-high text-emerald-600"></i>
+                    <span id="ttsText" class="hidden sm:inline">Audio: On</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-5xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+        <div id="registrationView" class="bg-white rounded-3xl p-6 md:p-10 shadow-md border border-slate-100 max-w-xl mx-auto w-full space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-block p-3 bg-emerald-100 text-emerald-600 rounded-2xl mb-2">
+                    <i class="fa-solid fa-user-pen text-3xl"></i>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-800">Welcome Reader!</h2>
+                <p class="text-slate-500 text-sm">Please enter your information before starting the assessment.</p>
+            </div>
+
+            <form id="regForm" onsubmit="startAssessment(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1" for="studentName">Student Full Name *</label>
+                    <input type="text" id="studentName" required placeholder="e.g., Alex Johnson" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1" for="studentGrade">Grade / Level *</label>
+                        <input type="text" id="studentGrade" required placeholder="e.g., Grade 3" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1" for="studentSection">Section / Class</label>
+                        <input type="text" id="studentSection" placeholder="e.g., Room 102" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1" for="studentLRN">LRN / Student ID</label>
+                    <input type="text" id="studentLRN" placeholder="e.g., 1234567890" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                </div>
+
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-800 space-y-1">
+                    <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-info"></i> Assessment Features:</p>
+                    <ul class="list-disc list-inside space-y-0.5 pl-1">
+                        <li>25 items with 4 choices each (A, B, C, D)</li>
+                        <li>Randomized answer key distribution across all options</li>
+                        <li>Audio read-aloud & visual text highlighting supports</li>
+                        <li>Detailed analytics, Excel/CSV export & PDF print report</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-lg">
+                    Start Pre-Assessment <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        <div id="assessmentView" class="hidden space-y-6">
+            
+            <!-- Student Header & Progress Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-emerald-100 shadow-sm space-y-3">
+                <div class="flex flex-wrap justify-between items-center text-sm gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-slate-800" id="displayStudentName">Student</span>
+                        <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full font-semibold" id="displayStudentMeta">Grade</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span id="questionCategory" class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold uppercase tracking-wider">Category</span>
+                        <span class="font-bold text-slate-600 text-xs md:text-sm">Item <span id="currentNum">1</span> of 25</span>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                    <div id="progressBar" class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: 4%;"></div>
+                </div>
+            </div>
+
+            <!-- Question Card Box -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-100 space-y-6 relative">
+                
+                <!-- Audio & Highlight Toolbar -->
+                <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3 gap-2">
+                    <button onclick="readCurrentText()" class="flex items-center gap-2 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-circle-play text-lg"></i>
+                        <span>Read Passage & Choices</span>
+                    </button>
+                    <button id="hintBtn" onclick="toggleHint()" class="flex items-center gap-2 text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl text-sm font-bold transition">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span id="hintBtnText">Highlight Clues</span>
+                    </button>
+                </div>
+
+                <!-- Passage Box -->
+                <div id="readingTextCard" class="bg-slate-50 p-5 md:p-6 rounded-2xl border border-slate-200 min-h-[110px] flex items-center">
+                    <p id="readingText" class="text-xl md:text-2xl leading-relaxed font-medium text-slate-800">
+                        <!-- Passage inserted here dynamically -->
+                    </p>
+                </div>
+
+                <!-- Question Prompt -->
+                <div>
+                    <h2 id="questionPrompt" class="text-lg md:text-xl font-bold text-slate-800">
+                        What is this sentence mostly about?
+                    </h2>
+                </div>
+
+                <!-- Answer Choices (4 options A-D) -->
+                <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+                    <!-- Dynamic Answer Choices -->
+                </div>
+
+            </div>
+
+            <!-- Navigation Bar -->
+            <div class="flex justify-between items-center pt-2">
+                <button id="prevBtn" onclick="prevQuestion()" class="px-5 py-3 rounded-2xl font-bold text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Previous
+                </button>
+
+                <div class="flex gap-2">
+                    <button id="nextBtn" onclick="nextQuestion()" class="px-6 py-3 rounded-2xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-600/20 transition flex items-center gap-2">
+                        Next <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button id="submitBtn" onclick="finishAssessment()" class="hidden px-6 py-3 rounded-2xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition flex items-center gap-2">
+                        Complete & View Dashboard <i class="fa-solid fa-chart-pie"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="resultsView" class="hidden space-y-6">
+            
+            <!-- Dashboard Action Toolbar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3 no-print">
+                <div class="flex items-center gap-2 text-slate-700 font-bold text-sm">
+                    <i class="fa-solid fa-sliders text-emerald-600 text-lg"></i>
+                    <span>Dashboard Actions</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel text-base"></i> Download Excel / CSV
+                    </button>
+                    <button onclick="printDashboard()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-print text-base"></i> Print / Save PDF
+                    </button>
+                    <button onclick="restartAssessment()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Retake
+                    </button>
+                </div>
+            </div>
+
+            <!-- Print Header Info (Visible only when printed) -->
+            <div class="hidden print-only border-b border-slate-300 pb-4 mb-4">
+                <h1 class="text-2xl font-bold text-slate-900">Main Idea Diagnostic Pre-Assessment Report</h1>
+                <p class="text-sm text-slate-600">Generated for Reading Comprehension Progress Tracking</p>
+            </div>
+
+            <!-- Main Dashboard Card -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-100 space-y-6 dashboard-card">
+                
+                <!-- Student Info Banner -->
+                <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-4 gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Student Performance Report</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-slate-800" id="dashStudentName">Student Name</h2>
+                        <p class="text-sm text-slate-500 font-medium" id="dashStudentMeta">Grade Level | Section | LRN</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 font-semibold block">Date Completed</span>
+                        <span class="text-sm font-bold text-slate-700" id="dashDate">Date</span>
+                    </div>
+                </div>
+
+                <!-- Score Overview Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    
+                    <!-- Overall Score Box -->
+                    <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center flex flex-col justify-center items-center">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Overall Score</span>
+                        <div class="text-5xl font-black text-emerald-600 my-2" id="dashPercentage">0%</div>
+                        <span class="text-sm font-bold text-emerald-800" id="dashScoreFraction">0 / 25 Points</span>
+                    </div>
+
+                    <!-- Proficiency Status Box -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center flex flex-col justify-center items-center">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Reading Level Status</span>
+                        <div class="my-2 px-4 py-1.5 rounded-full text-base font-bold" id="dashStatusBadge">
+                            Calculating...
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1" id="dashStatusDesc">Target: Identifying Main Idea</p>
+                    </div>
+
+                    <!-- Time & Metrics Box -->
+                    <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-center space-y-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-500 font-medium"><i class="fa-solid fa-clock text-emerald-600 mr-1.5"></i> Time Spent:</span>
+                            <span class="font-bold text-slate-700" id="dashTimeSpent">0m 0s</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-500 font-medium"><i class="fa-solid fa-list-check text-emerald-600 mr-1.5"></i> Total Items:</span>
+                            <span class="font-bold text-slate-700">25 Questions</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-slate-500 font-medium"><i class="fa-solid fa-wand-magic-sparkles text-amber-500 mr-1.5"></i> Hints Used:</span>
+                            <span class="font-bold text-slate-700" id="dashHintsUsed">0 Times</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Section Breakdown Progress Bars -->
+                <div class="space-y-4 pt-2">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-emerald-600"></i> Performance Breakdown by Item Type
+                    </h3>
+
+                    <!-- Part 1 -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <span class="text-slate-700">Part 1: Single Sentences (Items 1–8)</span>
+                            <span class="text-emerald-700" id="part1ScoreText">0/8</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div id="part1Bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Part 2 -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <span class="text-slate-700">Part 2: Short Paragraphs (Items 9–17)</span>
+                            <span class="text-emerald-700" id="part2ScoreText">0/9</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div id="part2Bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Part 3 -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center text-sm font-bold">
+                            <span class="text-slate-700">Part 3: Longer Paragraphs (Items 18–25)</span>
+                            <span class="text-emerald-700" id="part3ScoreText">0/8</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div id="part3Bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnostic Recommendations Box -->
+                <div id="diagnosticFeedback" class="p-5 rounded-2xl bg-blue-50 border border-blue-200 text-left text-blue-900 text-sm leading-relaxed space-y-2">
+                    <!-- Populated dynamically -->
+                </div>
+
+            </div>
+
+            <!-- Review Item Breakdown Section -->
+            <div id="reviewContainer" class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-slate-100 space-y-4 no-print">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-bold text-slate-800">Detailed Item Review</h3>
+                    <button onclick="toggleReviewMode()" class="text-sm font-bold text-emerald-600 hover:text-emerald-700">
+                        <span id="toggleReviewBtnText">Hide Detailed Review</span>
+                    </button>
+                </div>
+                <div id="reviewList" class="space-y-4">
+                    <!-- Dynamic review list items -->
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 font-medium no-print">
+        Reading Pre-Assessment Diagnostic & Student Dashboard • Designed for Accessible Reading Support
+    </footer>
+
+    <script>
+        // 25 Scaffolded Items with 4 Options (A-D) and balanced, randomized answer distribution
+        // Correct Key Counts: A = 6, B = 6, C = 6, D = 7 (Total 25)
+        const questionsData = [
+            // --- CATEGORY 1: Single Sentences (Items 1 - 8) ---
+            {
+                id: 1,
+                category: "Single Sentence",
+                text: "Dogs bark loudly to protect their home from strangers.",
+                clueText: "<span class='highlight-clue'>Dogs bark loudly</span> to protect their home from strangers.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Why dogs bark at strangers", // Correct (A)
+                    "How to build a dog house",
+                    "Cats playing in the yard",
+                    "Feeding small puppies"
+                ],
+                correct: 0, // A
+                explanation: "The sentence explains why dogs bark loudly (to protect their home)."
+            },
+            {
+                id: 2,
+                category: "Single Sentence",
+                text: "The sun provides bright light and warm heat to the Earth.",
+                clueText: "The <span class='highlight-clue'>sun provides bright light and warm heat</span> to the Earth.",
+                prompt: "What is the main topic of this sentence?",
+                options: [
+                    "Cold winter nights",
+                    "How flowers drink water",
+                    "What the sun gives to the Earth", // Correct (C)
+                    "Flying high in an airplane"
+                ],
+                correct: 2, // C
+                explanation: "The sentence describes what the sun provides: light and heat."
+            },
+            {
+                id: 3,
+                category: "Single Sentence",
+                text: "Apples are sweet fruits that grow on tall trees.",
+                clueText: "<span class='highlight-clue'>Apples are sweet fruits</span> that grow on tall trees.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Baking chocolate cakes",
+                    "Sweet apples that grow on trees", // Correct (B)
+                    "Planting red roses in soil",
+                    "Buying fresh vegetables"
+                ],
+                correct: 1, // B
+                explanation: "The main focus is describing apples and where they grow."
+            },
+            {
+                id: 4,
+                category: "Single Sentence",
+                text: "Fish use their thin gills to breathe underwater.",
+                clueText: "<span class='highlight-clue'>Fish use their thin gills to breathe</span> underwater.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "How birds fly in the sky",
+                    "Sailing a large wooden boat",
+                    "Feeding ducks at the lake",
+                    "How fish breathe underwater" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The sentence explains how fish breathe underwater using gills."
+            },
+            {
+                id: 5,
+                category: "Single Sentence",
+                text: "Milk helps children build strong and healthy bones.",
+                clueText: "<span class='highlight-clue'>Milk helps children build strong</span> and healthy bones.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "How milk helps build strong bones", // Correct (A)
+                    "Eating green salad for dinner",
+                    "Drinking cold fruit juice",
+                    "Playing games at school"
+                ],
+                correct: 0, // A
+                explanation: "The sentence highlights milk's benefit for building strong bones."
+            },
+            {
+                id: 6,
+                category: "Single Sentence",
+                text: "Carrots are healthy vegetables that improve your vision.",
+                clueText: "<span class='highlight-clue'>Carrots are healthy vegetables</span> that improve your vision.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Cooking warm vegetable soup",
+                    "Eating sweet fruit candy",
+                    "Why carrots are healthy for vision", // Correct (C)
+                    "Growing large green trees"
+                ],
+                correct: 2, // C
+                explanation: "The sentence focuses on carrots and how they improve vision."
+            },
+            {
+                id: 7,
+                category: "Single Sentence",
+                text: "Rain fills lakes and rivers with fresh water.",
+                clueText: "<span class='highlight-clue'>Rain fills lakes and rivers</span> with fresh water.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Hot sunny days at the beach",
+                    "How rain fills lakes and rivers", // Correct (B)
+                    "Swimming in a public pool",
+                    "Catching fish with a net"
+                ],
+                correct: 1, // B
+                explanation: "The sentence describes how rain provides fresh water to lakes and rivers."
+            },
+            {
+                id: 8,
+                category: "Single Sentence",
+                text: "Bicycles have two wheels and are fun to ride.",
+                clueText: "<span class='highlight-clue'>Bicycles have two wheels</span> and are fun to ride.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Fast racing sports cars",
+                    "Walking slowly to school",
+                    "Fixing a broken bus engine",
+                    "Bicycles and riding them" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The sentence is about bicycles having two wheels and being fun."
+            },
+
+            // --- CATEGORY 2: Short Paragraphs (Items 9 - 17) ---
+            {
+                id: 9,
+                category: "Short Paragraph",
+                text: "Cats make great pets. They are soft and clean. They like to play with yarn.",
+                clueText: "<span class='highlight-clue'>Cats make great pets.</span> They are soft and clean. They like to play with yarn.",
+                prompt: "What is the main idea of this short story?",
+                options: [
+                    "Cats make wonderful pets", // Correct (A)
+                    "Yarn is dangerous for animals",
+                    "Dogs like to run fast in grass",
+                    "Cleaning up animal messes"
+                ],
+                correct: 0, // A
+                explanation: "The first sentence states cats make great pets, supported by details."
+            },
+            {
+                id: 10,
+                category: "Short Paragraph",
+                text: "Winter is very cold. Snow falls from the sky. Children wear warm coats.",
+                clueText: "<span class='highlight-clue'>Winter is very cold.</span> Snow falls from the sky. Children wear warm coats.",
+                prompt: "What is this short paragraph mostly about?",
+                options: [
+                    "Hot summer swimming days",
+                    "Cold winter weather", // Correct (B)
+                    "Buying colorful new shoes",
+                    "Building wooden birdhouses"
+                ],
+                correct: 1, // B
+                explanation: "All three sentences describe cold winter weather and snow."
+            },
+            {
+                id: 11,
+                category: "Short Paragraph",
+                text: "Sam loves to read books. He reads in his bed. He reads at the library every week.",
+                clueText: "<span class='highlight-clue'>Sam loves to read books.</span> He reads in his bed. He reads at the library every week.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Sam is falling asleep",
+                    "The library is closed today",
+                    "Sam's love for reading books", // Correct (C)
+                    "How to write a long story"
+                ],
+                correct: 2, // C
+                explanation: "The sentences describe Sam's passion for reading books in different places."
+            },
+            {
+                id: 12,
+                category: "Short Paragraph",
+                text: "Frogs live near water. They jump very high. They catch bugs with their sticky tongues.",
+                clueText: "<span class='highlight-clue'>Frogs live near water</span> and have special traits. They jump very high. They catch bugs with their sticky tongues.",
+                prompt: "What is the main idea?",
+                options: [
+                    "How birds build nests",
+                    "Catching small flying flies",
+                    "Lakes with fresh green water",
+                    "Facts about how frogs live" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The text presents multiple facts about how frogs live and hunt."
+            },
+            {
+                id: 13,
+                category: "Short Paragraph",
+                text: "Trees are important. They give us clean air. Birds build safe nests in their branches.",
+                clueText: "<span class='highlight-clue'>Trees are important.</span> They give us clean air. Birds build safe nests in their branches.",
+                prompt: "What is the main idea?",
+                options: ["Why trees are important and helpful", "Birds flying away south", "Cutting wood for campfires", "Planting garden seeds"], // Correct (A)
+                correct: 0, // A
+                explanation: "The paragraph explains why trees are important to air and birds."
+            },
+            {
+                id: 14,
+                category: "Short Paragraph",
+                text: "Pizza is a delicious food. It has melting cheese and red sauce. Many people eat it for dinner.",
+                clueText: "<span class='highlight-clue'>Pizza is a delicious food.</span> It has melting cheese and red sauce. Many people eat it for dinner.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Making fresh fruit salad",
+                    "Pizza is a tasty and popular food", // Correct (B)
+                    "Drinking cold tap water",
+                    "Baking loaves of white bread"
+                ],
+                correct: 1, // B
+                explanation: "The paragraph describes pizza and why people enjoy eating it."
+            },
+            {
+                id: 15,
+                category: "Short Paragraph",
+                text: "The beach is fun. You can build big sand castles. You can swim in the ocean waves.",
+                clueText: "<span class='highlight-clue'>The beach is fun.</span> You can build big sand castles. You can swim in the ocean waves.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Sand is yellow and warm",
+                    "Swimming in deep rivers",
+                    "Fun activities at the beach", // Correct (C)
+                    "Buying new sunglasses"
+                ],
+                correct: 2, // C
+                explanation: "The paragraph lists fun things you can do at the beach."
+            },
+            {
+                id: 16,
+                category: "Short Paragraph",
+                text: "Bees are busy insects. They fly from flower to flower. They make sweet honey in hives.",
+                clueText: "<span class='highlight-clue'>Bees are busy insects.</span> They fly from flower to flower. They make sweet honey in hives.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Red flowers in the garden",
+                    "Bears sleeping in dark caves",
+                    "Planting sunflower seeds",
+                    "Bees are busy making honey" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The text explains how busy bees work to produce honey."
+            },
+            {
+                id: 17,
+                category: "Short Paragraph",
+                text: "Washing your hands is smart. It removes germs. It keeps you clean and healthy.",
+                clueText: "<span class='highlight-clue'>Washing your hands is smart.</span> It removes germs. It keeps you clean and healthy.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Why washing hands keeps you healthy", // Correct (A)
+                    "Washing dirty dishes with soap",
+                    "Taking a short afternoon nap",
+                    "Drying clothes on a line"
+                ],
+                correct: 0, // A
+                explanation: "The paragraph explains why hand washing removes germs and protects health."
+            },
+
+            // --- CATEGORY 3: Longer Paragraphs (Items 18 - 25) ---
+            {
+                id: 18,
+                category: "Longer Paragraph",
+                text: "Monkeys are clever animals. They use their long tails to balance on tree branches. They can swing quickly from tree to tree. Monkeys also use tools to open hard nuts. They learn new things fast.",
+                clueText: "<span class='highlight-clue'>Monkeys are clever animals.</span> They use their long tails to balance on tree branches. They can swing quickly from tree to tree. Monkeys also use tools to open hard nuts. They learn new things fast.",
+                prompt: "What is the main idea of this story?",
+                options: [
+                    "Monkeys eat yellow bananas",
+                    "Monkeys are clever and smart animals", // Correct (B)
+                    "Tails are furry and very long",
+                    "Trees grow tall in jungles"
+                ],
+                correct: 1, // B
+                explanation: "The paragraph centers on how clever monkeys are at using tails and tools."
+            },
+            {
+                id: 19,
+                category: "Longer Paragraph",
+                text: "Plants need three things to grow. First, they need bright sunlight. Second, they need water from rain or a can. Third, they need rich soil for their roots. Without these three things, plants cannot live.",
+                clueText: "<span class='highlight-clue'>Plants need three things to grow.</span> First, they need bright sunlight. Second, they need water from rain or a can. Third, they need rich soil for their roots.",
+                prompt: "What is the main idea of this text?",
+                options: [
+                    "Rain falling softly on ground",
+                    "Pretty red flowers in gardens",
+                    "What plants need to live and grow", // Correct (C)
+                    "Digging deep holes in dirt"
+                ],
+                correct: 2, // C
+                explanation: "The main point is listing the three necessities plants need to grow."
+            },
+            {
+                id: 20,
+                category: "Longer Paragraph",
+                text: "Firefighters have a hard job. They put out big fires to keep us safe. They drive large red fire trucks with loud sirens. Firefighters also rescue animals trapped in high places. They work hard every day.",
+                clueText: "<span class='highlight-clue'>Firefighters have a hard job</span> keeping us safe. They put out big fires to keep us safe. They drive large red fire trucks with loud sirens. Firefighters also rescue animals trapped in high places.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Red trucks drive very fast",
+                    "Loud sirens warn traffic",
+                    "Cats getting stuck in trees",
+                    "Firefighters do hard, important work" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The passage describes the hard work firefighters do to help others."
+            },
+            {
+                id: 21,
+                category: "Longer Paragraph",
+                text: "The library is a quiet place to learn. You can borrow many books for free. There are comfortable chairs for reading. Computers are available to look up facts. Everyone must speak in a soft whisper.",
+                clueText: "<span class='highlight-clue'>The library is a quiet place to learn.</span> You can borrow many books for free. There are comfortable chairs for reading.",
+                prompt: "What is the main idea?",
+                options: [
+                    "The library is a quiet place for learning", // Correct (A)
+                    "How to buy expensive books",
+                    "Whispering secrets to friends",
+                    "Playing games on computers"
+                ],
+                correct: 0, // A
+                explanation: "The passage summarizes why the library is a great quiet learning space."
+            },
+            {
+                id: 22,
+                category: "Longer Paragraph",
+                text: "Owls are nocturnal birds that hunt at night. They have huge eyes to see in the dark. Their soft feathers help them fly silently. Owls eat small mice and insects. They sleep during the bright daytime.",
+                clueText: "<span class='highlight-clue'>Owls are nocturnal birds that hunt at night.</span> They have huge eyes to see in the dark. Their soft feathers help them fly silently.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Small mice run very fast",
+                    "Owls are night hunters with special traits", // Correct (B)
+                    "The morning sun is very bright",
+                    "Feathers are soft and light"
+                ],
+                correct: 1, // B
+                explanation: "The main idea explains how owls are adapted for night hunting."
+            },
+            {
+                id: 23,
+                category: "Longer Paragraph",
+                text: "Eating breakfast helps your body start the morning right. It gives you energy to play and think. Children who eat breakfast do better in school. It keeps your stomach full until lunch. Breakfast is the most important meal.",
+                clueText: "<span class='highlight-clue'>Eating breakfast helps your body start the morning right.</span> It gives you energy to play and think. Children who eat breakfast do better in school.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Lunch is served at noon",
+                    "Sleeping late in the morning",
+                    "Why eating breakfast is beneficial", // Correct (C)
+                    "Drinking warm hot chocolate"
+                ],
+                correct: 2, // C
+                explanation: "The paragraph focuses on the benefits of eating breakfast for energy and focus."
+            },
+            {
+                id: 24,
+                category: "Longer Paragraph",
+                text: "Volcanoes are mountains that can explode. Hot melted rock called lava comes out of the top. Ash and smoke fill the air. Volcanoes can change the land around them. They are very powerful forces of nature.",
+                clueText: "<span class='highlight-clue'>Volcanoes are mountains that can explode</span> with hot lava. Ash and smoke fill the air. Volcanoes can change the land around them.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Climbing tall rocky mountains",
+                    "Black ash floating in clouds",
+                    "Hard heavy rocks on roads",
+                    "Volcanoes are powerful exploding mountains" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The text explains volcanoes and their powerful explosions."
+            },
+            {
+                id: 25,
+                category: "Longer Paragraph",
+                text: "Brushing your teeth every day keeps your smile clean. It removes sticky food particles. Toothpaste protects your teeth from cavities. Dentists recommend brushing for two minutes every morning and night.",
+                clueText: "<span class='highlight-clue'>Brushing your teeth every day keeps your smile clean.</span> It removes sticky food particles. Toothpaste protects your teeth from cavities.",
+                prompt: "What is the key takeaway of this paragraph?",
+                options: [
+                    "Visiting a dental office yearly",
+                    "Eating sweet fruit candies",
+                    "Playing outside in mornings",
+                    "Daily toothbrushing keeps teeth clean" // Correct (D)
+                ],
+                correct: 3, // D
+                explanation: "The key takeaway is that daily toothbrushing keeps your teeth clean and healthy."
+            }
+        ];
+
+        let studentProfile = {
+            name: "",
+            grade: "",
+            section: "",
+            lrn: "",
+            startTime: null,
+            endTime: null
+        };
+
+        let currentIndex = 0;
+        let userAnswers = new Array(questionsData.length).fill(null);
+        let hintUsageCount = 0;
+        let showHint = false;
+        let ttsEnabled = true;
+
+        const synth = window.speechSynthesis;
+
+        // Start Assessment Handler
+        function startAssessment(event) {
+            event.preventDefault();
+            
+            studentProfile.name = document.getElementById('studentName').value.trim() || 'Student';
+            studentProfile.grade = document.getElementById('studentGrade').value.trim() || 'General';
+            studentProfile.section = document.getElementById('studentSection').value.trim() || 'N/A';
+            studentProfile.lrn = document.getElementById('studentLRN').value.trim() || 'N/A';
+            studentProfile.startTime = new Date();
+
+            // Update Header Display
+            document.getElementById('displayStudentName').innerText = studentProfile.name;
+            document.getElementById('displayStudentMeta').innerText = `${studentProfile.grade} • ${studentProfile.section}`;
+
+            // Hide Registration, Show Assessment View
+            document.getElementById('registrationView').classList.add('hidden');
+            document.getElementById('assessmentView').classList.remove('hidden');
+
+            renderQuestion();
+            updateNavigation();
+        }
+
+        function renderQuestion() {
+            const q = questionsData[currentIndex];
+
+            document.getElementById('currentNum').innerText = currentIndex + 1;
+            document.getElementById('questionCategory').innerText = q.category;
+            
+            const progressPct = ((currentIndex + 1) / questionsData.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPct}%`;
+
+            const textEl = document.getElementById('readingText');
+            if (showHint) {
+                textEl.innerHTML = q.clueText;
+            } else {
+                textEl.innerText = q.text;
+            }
+
+            document.getElementById('questionPrompt').innerText = q.prompt;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            // Render 4 choices (A, B, C, D)
+            q.options.forEach((optText, i) => {
+                const isSelected = userAnswers[currentIndex] === i;
+                
+                const card = document.createElement('div');
+                card.className = `option-card border-2 rounded-2xl p-4 cursor-pointer transition flex items-center gap-4 ${isSelected ? 'selected' : 'border-slate-200 bg-white'}`;
+                card.onclick = () => selectOption(i);
+
+                card.innerHTML = `
+                    <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center font-bold text-sm shrink-0 ${isSelected ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 text-slate-500'}">
+                        ${String.fromCharCode(65 + i)}
+                    </div>
+                    <span class="text-base md:text-lg font-semibold text-slate-800">${optText}</span>
+                `;
+                optionsContainer.appendChild(card);
+            });
+
+            const hintBtn = document.getElementById('hintBtn');
+            const hintBtnText = document.getElementById('hintBtnText');
+            if (showHint) {
+                hintBtn.className = "flex items-center gap-2 text-amber-800 bg-amber-200 px-3 py-1.5 rounded-xl text-sm font-bold transition";
+                hintBtnText.innerText = "Hide Clues";
+            } else {
+                hintBtn.className = "flex items-center gap-2 text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl text-sm font-bold transition";
+                hintBtnText.innerText = "Highlight Clues";
+            }
+
+            if (ttsEnabled) {
+                setTimeout(() => readCurrentText(), 300);
+            }
+        }
+
+        function selectOption(index) {
+            userAnswers[currentIndex] = index;
+            renderQuestion();
+            updateNavigation();
+        }
+
+        function toggleHint() {
+            if (!showHint) {
+                hintUsageCount++;
+            }
+            showHint = !showHint;
+            renderQuestion();
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            prevBtn.disabled = currentIndex === 0;
+
+            if (currentIndex === questionsData.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                synth.cancel();
+                currentIndex--;
+                showHint = false;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questionsData.length - 1) {
+                synth.cancel();
+                currentIndex++;
+                showHint = false;
+                renderQuestion();
+            }
+        }
+
+        function toggleReadAloud() {
+            ttsEnabled = !ttsEnabled;
+            const icon = document.getElementById('ttsIcon');
+            const text = document.getElementById('ttsText');
+
+            if (ttsEnabled) {
+                icon.className = "fa-solid fa-volume-high text-emerald-600";
+                text.innerText = "Audio: On";
+                readCurrentText();
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-400";
+                text.innerText = "Audio: Off";
+                synth.cancel();
+            }
+        }
+
+        function readCurrentText() {
+            if (!('speechSynthesis' in window)) return;
+
+            synth.cancel();
+
+            const q = questionsData[currentIndex];
+            let choicesString = q.options.map((opt, idx) => `Option ${String.fromCharCode(65 + idx)}: ${opt}`).join(". ");
+            const textToRead = `${q.text}. Question: ${q.prompt}. ${choicesString}`;
+
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.rate = 0.85;
+            utterance.pitch = 1.0;
+            
+            synth.speak(utterance);
+        }
+
+        function finishAssessment() {
+            synth.cancel();
+            studentProfile.endTime = new Date();
+
+            document.getElementById('assessmentView').classList.add('hidden');
+            document.getElementById('resultsView').classList.remove('hidden');
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            let totalCorrect = 0;
+            let cat1Correct = 0, cat1Total = 8;
+            let cat2Correct = 0, cat2Total = 9;
+            let cat3Correct = 0, cat3Total = 8;
+
+            userAnswers.forEach((ans, idx) => {
+                const isCorrect = ans === questionsData[idx].correct;
+                if (isCorrect) {
+                    totalCorrect++;
+                    if (idx < 8) cat1Correct++;
+                    else if (idx < 17) cat2Correct++;
+                    else cat3Correct++;
+                }
+            });
+
+            const percentage = Math.round((totalCorrect / questionsData.length) * 100);
+
+            // Time calculation
+            const timeDiffMs = studentProfile.endTime - studentProfile.startTime;
+            const totalSeconds = Math.floor(timeDiffMs / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+
+            // Header profile info
+            document.getElementById('dashStudentName').innerText = studentProfile.name;
+            document.getElementById('dashStudentMeta').innerText = `${studentProfile.grade} • Section: ${studentProfile.section} • LRN: ${studentProfile.lrn}`;
+            document.getElementById('dashDate').innerText = studentProfile.endTime.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            // Score Overview
+            document.getElementById('dashPercentage').innerText = `${percentage}%`;
+            document.getElementById('dashScoreFraction').innerText = `${totalCorrect} / ${questionsData.length} Points`;
+            document.getElementById('dashTimeSpent').innerText = `${minutes}m ${seconds}s`;
+            document.getElementById('dashHintsUsed').innerText = `${hintUsageCount} Times`;
+
+            // Status Badge
+            const badge = document.getElementById('dashStatusBadge');
+            const desc = document.getElementById('dashStatusDesc');
+            if (percentage >= 80) {
+                badge.className = "my-2 px-4 py-1.5 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                badge.innerText = "Independent Level";
+                desc.innerText = "Demonstrates strong main idea mastery.";
+            } else if (percentage >= 50) {
+                badge.className = "my-2 px-4 py-1.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300";
+                badge.innerText = "Instructional Level";
+                desc.innerText = "Needs targeted guided practice.";
+            } else {
+                badge.className = "my-2 px-4 py-1.5 rounded-full text-sm font-bold bg-red-100 text-red-800 border border-red-300";
+                badge.innerText = "Frustration Level";
+                desc.innerText = "Requires direct intervention & scaffolding.";
+            }
+
+            // Section Bars
+            const p1Pct = Math.round((cat1Correct / cat1Total) * 100);
+            const p2Pct = Math.round((cat2Correct / cat2Total) * 100);
+            const p3Pct = Math.round((cat3Correct / cat3Total) * 100);
+
+            document.getElementById('part1ScoreText').innerText = `${cat1Correct} / ${cat1Total} (${p1Pct}%)`;
+            document.getElementById('part1Bar').style.width = `${p1Pct}%`;
+
+            document.getElementById('part2ScoreText').innerText = `${cat2Correct} / ${cat2Total} (${p2Pct}%)`;
+            document.getElementById('part2Bar').style.width = `${p2Pct}%`;
+
+            document.getElementById('part3ScoreText').innerText = `${cat3Correct} / ${cat3Total} (${p3Pct}%)`;
+            document.getElementById('part3Bar').style.width = `${p3Pct}%`;
+
+            // Diagnostic Advice
+            const diagBox = document.getElementById('diagnosticFeedback');
+            if (percentage >= 80) {
+                diagBox.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Diagnostic Summary:</strong> Student shows strong proficiency in extracting main ideas across 4-option items (Sentences to Longer Paragraphs). Recommend transitioning to instructional-level comprehension with implied main ideas.`;
+            } else if (percentage >= 50) {
+                diagBox.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation text-amber-600 mr-1"></i> Diagnostic Summary:</strong> Student handles single-sentence main ideas well but shows drops in accuracy when evaluating 4 choices in longer paragraphs. Recommend targeted graphic organizers and topic sentence identification exercises.`;
+            } else {
+                diagBox.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-red-600 mr-1"></i> Diagnostic Summary:</strong> Student is currently operating at the frustration reading level for independent main idea extraction across 4-choice items. High levels of teacher modeling, audio assistance, and chunked sentence tasks are recommended.`;
+            }
+
+            renderReviewList();
+        }
+
+        function toggleReviewMode() {
+            const reviewList = document.getElementById('reviewList');
+            const btnText = document.getElementById('toggleReviewBtnText');
+            if (reviewList.classList.contains('hidden')) {
+                reviewList.classList.remove('hidden');
+                btnText.innerText = "Hide Detailed Review";
+            } else {
+                reviewList.classList.add('hidden');
+                btnText.innerText = "Show Detailed Review";
+            }
+        }
+
+        function renderReviewList() {
+            const reviewList = document.getElementById('reviewList');
+            reviewList.innerHTML = '';
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+
+                const itemCard = document.createElement('div');
+                itemCard.className = `p-4 rounded-2xl border ${isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-red-50/40 border-red-200'} space-y-2`;
+
+                const userLetter = userAns !== null ? String.fromCharCode(65 + userAns) : "None";
+                const userChoiceText = userAns !== null ? `${userLetter}. ${q.options[userAns]}` : "No answer selected";
+                
+                const correctLetter = String.fromCharCode(65 + q.correct);
+                const correctChoiceText = `${correctLetter}. ${q.options[q.correct]}`;
+
+                itemCard.innerHTML = `
+                    <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <span>Q${idx + 1} • ${q.category}</span>
+                        <span class="${isCorrect ? 'text-emerald-700' : 'text-red-700'}">
+                            ${isCorrect ? '<i class="fa-solid fa-check"></i> Correct' : '<i class="fa-solid fa-xmark"></i> Incorrect'}
+                        </span>
+                    </div>
+                    <p class="font-semibold text-slate-800 text-sm md:text-base">${q.text}</p>
+                    <div class="text-xs md:text-sm space-y-1 pt-1">
+                        <p class="${isCorrect ? 'text-emerald-800' : 'text-red-800'}"><strong>Selected:</strong> ${userChoiceText}</p>
+                        ${!isCorrect ? `<p class="text-emerald-800"><strong>Correct Answer:</strong> ${correctChoiceText}</p>` : ''}
+                        <p class="text-slate-600 italic bg-white/80 p-2 rounded-lg mt-1 border border-slate-100"><strong>Key Insight:</strong> ${q.explanation}</p>
+                    </div>
+                `;
+
+                reviewList.appendChild(itemCard);
+            });
+        }
+
+        function downloadCSV() {
+            let totalCorrect = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === questionsData[idx].correct) totalCorrect++;
+            });
+            const percentage = Math.round((totalCorrect / questionsData.length) * 100);
+
+            // Construct CSV Content
+            let csv = [];
+            csv.push(["STUDENT PRE-ASSESSMENT REPORT - MAIN IDEA"]);
+            csv.push(["Student Name", studentProfile.name]);
+            csv.push(["Grade/Level", studentProfile.grade]);
+            csv.push(["Section", studentProfile.section]);
+            csv.push(["LRN / Student ID", studentProfile.lrn]);
+            csv.push(["Date Completed", studentProfile.endTime.toLocaleString()]);
+            csv.push(["Total Score", `${totalCorrect} / 25`]);
+            csv.push(["Percentage Score", `${percentage}%`]);
+            csv.push(["Clue Hints Used", hintUsageCount]);
+            csv.push([]); // Empty row separator
+
+            // Item Level Breakdown Header
+            csv.push(["Question #", "Category", "Passage Context", "Selected Option", "Selected Text", "Correct Option", "Correct Text", "Result"]);
+
+            questionsData.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correct;
+                const userLetter = userAns !== null ? String.fromCharCode(65 + userAns) : "N/A";
+                const selectedText = userAns !== null ? `"${q.options[userAns].replace(/"/g, '""')}"` : '"No Answer"';
+                const correctLetter = String.fromCharCode(65 + q.correct);
+                const correctText = `"${q.options[q.correct].replace(/"/g, '""')}"`;
+                const passageText = `"${q.text.replace(/"/g, '""')}"`;
+
+                csv.push([
+                    idx + 1,
+                    `"${q.category}"`,
+                    passageText,
+                    userLetter,
+                    selectedText,
+                    correctLetter,
+                    correctText,
+                    isCorrect ? "Correct" : "Incorrect"
+                ]);
+            });
+
+            const csvString = csv.map(row => row.join(",")).join("\n");
+
+            // Execute Download
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            
+            const sanitizedName = studentProfile.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.setAttribute("download", `MainIdea_Assessment_${sanitizedName}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printDashboard() {
+            window.print();
+        }
+
+        function restartAssessment() {
+            synth.cancel();
+            currentIndex = 0;
+            userAnswers = new Array(questionsData.length).fill(null);
+            hintUsageCount = 0;
+            showHint = false;
+            
+            document.getElementById('resultsView').classList.add('hidden');
+            document.getElementById('registrationView').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

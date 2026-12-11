@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Idea Quest: Detective Academy</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Lexend for dyslexic-friendly readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Game Celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311b92 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        .detective-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            color: #0f172a;
+            border: 3px solid #fbbf24;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        .clue-highlight {
+            background-color: #fef08a;
+            color: #854d0e;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border-bottom: 3px solid #eab308;
+            display: inline-block;
+            animation: pulseGlow 1.5s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 4px #fde047; }
+            100% { box-shadow: 0 0 12px #eab308; }
+        }
+
+        .avatar-option {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .avatar-option:hover {
+            transform: translateY(-4px) scale(1.05);
+        }
+        .avatar-option.selected {
+            border-color: #3b82f6 !important;
+            background-color: #dbeafe !important;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid #cbd5e1;
+        }
+        .option-btn:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+            transform: translateX(4px);
+        }
+        .option-btn.selected {
+            border-color: #2563eb;
+            background-color: #dbeafe;
+        }
+
+        /* Printable Score Certificate Formatting */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .certificate-border {
+                border: 8px double #1e3a8a !important;
+                padding: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-3 md:p-6">
+
+    <header class="max-w-5xl w-full mx-auto flex justify-between items-center mb-4 no-print">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-amber-400 text-slate-900 rounded-2xl flex items-center justify-center font-black text-2xl shadow-lg border-2 border-amber-200">
+                <i class="fa-solid fa-magnifying-glass font-black"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black text-amber-300 tracking-wide drop-shadow-md">MAIN IDEA QUEST</h1>
+                <p class="text-xs text-sky-300 font-bold tracking-widest uppercase">Detective Academy</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Audio Sound Effects Toggle -->
+            <button id="sfxToggle" onclick="toggleSFX()" class="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-amber-400 rounded-xl border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i id="sfxIcon" class="fa-solid fa-volume-high"></i>
+                <span id="sfxText" class="hidden sm:inline">SFX: On</span>
+            </button>
+            <!-- Audio Read Aloud Toggle -->
+            <button id="ttsToggle" onclick="toggleTTS()" class="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-sky-400 rounded-xl border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i id="ttsIcon" class="fa-solid fa-headset"></i>
+                <span id="ttsText" class="hidden sm:inline">Voice: On</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto flex-grow flex flex-col justify-center">
+
+        <!-- SCREEN 1: DETECTIVE REGISTRATION -->
+        <div id="registrationScreen" class="detective-card rounded-3xl p-6 md:p-8 space-y-6 max-w-2xl mx-auto w-full">
+            <div class="text-center space-y-2">
+                <span class="px-4 py-1 bg-amber-100 text-amber-800 rounded-full font-black text-xs uppercase tracking-widest">Academy Enrollment</span>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900">Create Your Detective Badge</h2>
+                <p class="text-slate-600 text-sm">Choose your avatar and enter your details to begin your reading mission!</p>
+            </div>
+
+            <form onsubmit="startGame(event)" class="space-y-6">
+                <!-- Avatar Selection -->
+                <div>
+                    <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2 text-center">Choose Your Detective Avatar</label>
+                    <div class="grid grid-cols-4 gap-3 max-w-md mx-auto">
+                        <div onclick="selectAvatar('🕵️‍♂️')" class="avatar-option selected border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center" data-avatar="🕵️‍♂️">
+                            <span class="text-4xl">🕵️‍♂️</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Sleuth</p>
+                        </div>
+                        <div onclick="selectAvatar('🕵️‍♀️')" class="avatar-option border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center" data-avatar="🕵️‍♀️">
+                            <span class="text-4xl">🕵️‍♀️</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Agent</p>
+                        </div>
+                        <div onclick="selectAvatar('🦉')" class="avatar-option border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center" data-avatar="🦉">
+                            <span class="text-4xl">🦉</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Professor</p>
+                        </div>
+                        <div onclick="selectAvatar('🦊')" class="avatar-option border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center" data-avatar="🦊">
+                            <span class="text-4xl">🦊</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Scout</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Fields -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1" for="regName">Detective Full Name *</label>
+                        <input type="text" id="regName" required placeholder="e.g., Alex Rivers" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none font-semibold text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" for="regGrade">Grade & Section *</label>
+                            <input type="text" id="regGrade" required placeholder="e.g., Grade 3 - Maple" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none font-semibold text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" for="regLRN">Student ID / LRN</label>
+                            <input type="text" id="regLRN" placeholder="e.g., 10928374" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none font-semibold text-slate-800">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1" for="regTeacher">Teacher Name</label>
+                        <input type="text" id="regTeacher" placeholder="e.g., Ms. Johnson" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:outline-none font-semibold text-slate-800">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-900 font-black rounded-2xl shadow-lg border-2 border-amber-300 text-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    Start Detective Mission <i class="fa-solid fa-play"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- SCREEN 2: GAMEPLAY SCREEN -->
+        <div id="gameplayScreen" class="hidden space-y-4">
+            
+            <!-- Top HUD Bar -->
+            <div class="bg-slate-900/90 border-2 border-amber-400/40 rounded-2xl p-3 md:p-4 flex flex-wrap justify-between items-center gap-3 backdrop-blur-md">
+                <!-- Player Badge -->
+                <div class="flex items-center gap-3">
+                    <span id="hudAvatar" class="text-3xl bg-slate-800 p-2 rounded-xl border border-slate-700">🕵️‍♂️</span>
+                    <div>
+                        <h3 id="hudName" class="font-black text-amber-300 leading-tight">Detective</h3>
+                        <p id="hudMeta" class="text-[11px] text-slate-400 font-bold">Grade Level</p>
+                    </div>
+                </div>
+
+                <!-- Stats HUD: XP, Stars, Streak -->
+                <div class="flex items-center gap-4 text-xs md:text-sm font-black">
+                    <div class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-amber-400"></i>
+                        <span id="hudXP">0 XP</span>
+                    </div>
+                    <div class="bg-sky-500/20 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-sky-400"></i>
+                        <span id="hudStars">0 Stars</span>
+                    </div>
+                    <div class="bg-rose-500/20 text-rose-300 border border-rose-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-rose-400"></i>
+                        <span id="hudStreak">0x Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level & Progress Indicator -->
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+                <span id="levelBadge" class="px-3 py-1 bg-amber-400 text-slate-900 rounded-lg text-xs font-black uppercase tracking-wider">
+                    Level 1: Single Sentences
+                </span>
+                <span class="text-xs font-bold text-slate-300">Case <span id="currentCaseNum">1</span> of 18</span>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                    <div id="gameProgress" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full rounded-full transition-all duration-300" style="width: 5%;"></div>
+                </div>
+            </div>
+
+            <!-- Case Clue Box -->
+            <div class="detective-card rounded-3xl p-6 md:p-8 space-y-6">
+                
+                <!-- Toolbar: Speech & Clue Magnifier -->
+                <div class="flex flex-wrap justify-between items-center border-b border-slate-200 pb-3 gap-2">
+                    <button onclick="readCaseText()" class="px-3.5 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl font-bold text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high text-base"></i> Read Clue & Choices
+                    </button>
+
+                    <button id="clueMagnifierBtn" onclick="toggleClueMagnifier()" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl font-bold text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-plus text-base"></i>
+                        <span id="magnifierText">Clue Magnifier (Hint)</span>
+                    </button>
+                </div>
+
+                <!-- Text Clue Context Box -->
+                <div class="bg-slate-50 border-2 border-amber-200 p-5 md:p-6 rounded-2xl min-h-[110px] flex items-center">
+                    <p id="caseText" class="text-lg md:text-2xl font-bold leading-relaxed text-slate-800">
+                        <!-- Dynamic case text -->
+                    </p>
+                </div>
+
+                <!-- Case Prompt -->
+                <div>
+                    <h3 id="casePrompt" class="text-base md:text-lg font-black text-slate-800">
+                        What is the main idea of this clue?
+                    </h3>
+                </div>
+
+                <!-- Choices Grid (4 options A-D) -->
+                <div id="optionsGrid" class="grid grid-cols-1 gap-3">
+                    <!-- Dynamic choices -->
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- INTERACTIVE FEEDBACK MODAL -->
+        <div id="feedbackModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div id="feedbackBox" class="bg-white text-slate-900 rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border-4 transform transition-all scale-95">
+                <div class="text-center space-y-2">
+                    <div id="feedbackIcon" class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl">
+                        <!-- Dynamic icon -->
+                    </div>
+                    <h3 id="feedbackTitle" class="text-2xl font-black">Title</h3>
+                    <p id="feedbackDesc" class="text-sm font-semibold text-slate-600">Feedback description</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs md:text-sm space-y-1">
+                    <p class="font-bold text-slate-700">Detective Analysis:</p>
+                    <p id="feedbackExplanation" class="text-slate-600 italic">Explanation here...</p>
+                </div>
+
+                <button onclick="nextCase()" class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-black rounded-xl text-base transition flex items-center justify-center gap-2">
+                    Continue Quest <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: STUDENT DASHBOARD & CERTIFICATE -->
+        <div id="dashboardScreen" class="hidden space-y-6">
+            
+            <!-- Dashboard Control Actions -->
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 no-print">
+                <div class="flex items-center gap-2 text-amber-300 font-black text-sm">
+                    <i class="fa-solid fa-award text-lg"></i>
+                    <span>Mission Completed - Detective Dashboard</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel text-sm"></i> Download Excel / CSV
+                    </button>
+                    <button onclick="printCertificate()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-print text-sm"></i> Print Score Certificate
+                    </button>
+                    <button onclick="restartGame()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs border border-slate-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Play Again
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Certificate Container -->
+            <div class="detective-card rounded-3xl p-6 md:p-10 space-y-6 certificate-border">
+                
+                <!-- Certificate Header -->
+                <div class="text-center border-b border-amber-200 pb-6 space-y-2">
+                    <div class="inline-block p-3 bg-amber-100 text-amber-800 rounded-2xl mb-1">
+                        <i class="fa-solid fa-shield-halved text-4xl"></i>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">DETECTIVE ACADEMY CERTIFICATE</h2>
+                    <p class="text-xs font-black text-amber-700 tracking-widest uppercase">Main Idea Comprehension Mastery</p>
+                </div>
+
+                <!-- Detective Profile Summary -->
+                <div class="flex flex-wrap justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="dashAvatar" class="text-4xl">🕵️‍♂️</span>
+                        <div>
+                            <h3 id="dashName" class="text-xl font-black text-slate-900">Detective Name</h3>
+                            <p id="dashMeta" class="text-xs font-bold text-slate-500">Grade & Section | LRN | Teacher</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs text-slate-500 font-bold">
+                        <p>Date Completed:</p>
+                        <p id="dashDate" class="text-slate-800 font-black text-sm">Oct 2026</p>
+                    </div>
+                </div>
+
+                <!-- Performance Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    
+                    <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">Total Score</span>
+                        <div id="dashScore" class="text-3xl font-black text-amber-600 my-1">0%</div>
+                        <span id="dashScoreFraction" class="text-xs font-bold text-slate-600">0/18 Correct</span>
+                    </div>
+
+                    <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-800">Earned XP</span>
+                        <div id="dashXP" class="text-3xl font-black text-sky-600 my-1">0</div>
+                        <span class="text-xs font-bold text-slate-600">Points Gathered</span>
+                    </div>
+
+                    <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800">Reading Level</span>
+                        <div id="dashLevelBadge" class="my-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-200 text-emerald-900 inline-block">
+                            Independent
+                        </div>
+                        <p id="dashLevelDesc" class="text-[11px] font-semibold text-slate-500">Proficiency Status</p>
+                    </div>
+
+                    <div class="bg-indigo-50 border-2 border-indigo-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800">Mission Time</span>
+                        <div id="dashTime" class="text-2xl font-black text-indigo-600 my-1">0m 0s</div>
+                        <span id="dashHints" class="text-xs font-bold text-slate-600">0 Hints Used</span>
+                    </div>
+
+                </div>
+
+                <!-- Level Breakdown Bars -->
+                <div class="space-y-3 pt-2">
+                    <h4 class="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-amber-600"></i> Level Performance Breakdown
+                    </h4>
+
+                    <!-- Level 1 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-700">Level 1: Single Sentences (Items 1–6)</span>
+                            <span id="lvl1Text" class="text-amber-700">0/6</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="lvl1Bar" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Level 2 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-700">Level 2: Short Paragraphs (Items 7–12)</span>
+                            <span id="lvl2Text" class="text-sky-700">0/6</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="lvl2Bar" class="bg-sky-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Level 3 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-700">Level 3: Longer Paragraphs (Items 13–18)</span>
+                            <span id="lvl3Text" class="text-indigo-700">0/6</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="lvl3Bar" class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Recommendations -->
+                <div id="teacherDiagnostic" class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    <!-- Diagnostic summary -->
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="text-center text-xs text-slate-400 font-bold mt-6 no-print">
+        Main Idea Quest: Detective Academy • Educational Reading Game with Web Audio API & Diagnostic Analytics
+    </footer>
+
+    <script>
+        // 18 Scaffolded Gamified Question Items with 4 Options (A-D)
+        // Key Distribution: A=4, B=5, C=4, D=5 (Balanced, non-patterned)
+        const questCases = [
+            // --- LEVEL 1: SINGLE SENTENCES (Items 1 - 6) ---
+            {
+                id: 1,
+                level: 1,
+                levelName: "Level 1: Single Sentences",
+                text: "Owls hunt for food at night while other animals sleep.",
+                clueText: "<span class='clue-highlight'>Owls hunt for food at night</span> while other animals sleep.",
+                prompt: "What is this clue mostly about?",
+                options: [
+                    "How owls hunt for food at night", // Correct (A)
+                    "How to build a warm wooden nest",
+                    "Sleeping under bright morning sunshine",
+                    "Feeding yellow corn to farm chickens"
+                ],
+                correct: 0,
+                explanation: "The sentence tells us that owls hunt during the night while others sleep."
+            },
+            {
+                id: 2,
+                level: 1,
+                levelName: "Level 1: Single Sentences",
+                text: "Baking bread makes the whole kitchen smell warm and sweet.",
+                clueText: "<span class='clue-highlight'>Baking bread makes the kitchen smell sweet</span> and warm.",
+                prompt: "What is this clue mostly about?",
+                options: [
+                    "Washing dirty breakfast dishes",
+                    "Buying fresh apples at a fruit store",
+                    "How baking bread fills the kitchen with a sweet smell", // Correct (C)
+                    "Growing green trees in a backyard garden"
+                ],
+                correct: 2,
+                explanation: "The main focus is the pleasant smell created when baking bread."
+            },
+            {
+                id: 3,
+                level: 1,
+                levelName: "Level 1: Single Sentences",
+                text: "Cheetahs run faster than any other land animal in the world.",
+                clueText: "<span class='clue-highlight'>Cheetahs run faster</span> than any other land animal in the world.",
+                prompt: "What is the main topic of this clue?",
+                options: [
+                    "How fast cheetahs can run", // Correct (A)
+                    "How lions rest in soft green grass",
+                    "Feeding pet cats fish in a bowl",
+                    "Climbing high tall forest trees"
+                ],
+                correct: 0,
+                explanation: "The sentence highlights that cheetahs are the fastest land animals."
+            },
+            {
+                id: 4,
+                level: 1,
+                levelName: "Level 1: Single Sentences",
+                text: "Wearing warm gloves keeps your hands cozy during freezing winter days.",
+                clueText: "<span class='clue-highlight'>Wearing warm gloves keeps your hands cozy</span> in winter.",
+                prompt: "What is this clue mostly about?",
+                options: [
+                    "Swimming in a cool summer swimming pool",
+                    "Drinking cold coconut juice at the beach",
+                    "Fixing a broken bicycle wheel",
+                    "How gloves keep your hands warm in winter" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The clue explains how gloves protect your hands from cold winter weather."
+            },
+            {
+                id: 5,
+                level: 1,
+                levelName: "Level 1: Single Sentences",
+                text: "Raindrops nourish garden soil and help colorful flowers bloom.",
+                clueText: "<span class='clue-highlight'>Raindrops help colorful flowers bloom</span> in garden soil.",
+                prompt: "What is this clue mostly about?",
+                options: [
+                    "Riding a yellow school bus",
+                    "How rain helps flowers bloom in the soil", // Correct (B)
+                    "Eating chocolate cake at a birthday party",
+                    "Playing board games indoors with friends"
+                ],
+                correct: 1,
+                explanation: "The sentence describes how rain helps garden flowers grow and bloom."
+            },
+            {
+                id: 6,
+                level: 1,
+                levelName: "Level 1: Single Sentences",
+                text: "Lighthouses shine bright beams to guide ships safely to shore.",
+                clueText: "<span class='clue-highlight'>Lighthouses shine bright beams to guide ships</span> safely.",
+                prompt: "What is this clue mostly about?",
+                options: [
+                    "Building sand castles on sunny beaches",
+                    "How fish swim deep underwater",
+                    "How lighthouses shine light to guide ships safely", // Correct (C)
+                    "Flying kites in high windy skies"
+                ],
+                correct: 2,
+                explanation: "The main idea explains that lighthouses use light to safely guide ships."
+            },
+
+            // --- LEVEL 2: SHORT PARAGRAPHS (Items 7 - 12) ---
+            {
+                id: 7,
+                level: 2,
+                levelName: "Level 2: Short Paragraphs",
+                text: "Beavers are skilled builders. They use sharp teeth to chop down trees. Then, they build wooden dams across rivers.",
+                clueText: "<span class='clue-highlight'>Beavers are skilled builders.</span> They chop down trees with sharp teeth to build wooden dams across rivers.",
+                prompt: "What is the main idea of this clue?",
+                options: [
+                    "Beavers are skilled animal builders", // Correct (A)
+                    "Eagles build big nests in trees",
+                    "Rivers freeze into hard ice during winter",
+                    "Catching small fish with a wooden rod"
+                ],
+                correct: 0,
+                explanation: "The passage introduces beavers as skilled builders and shows how they build dams."
+            },
+            {
+                id: 8,
+                level: 2,
+                levelName: "Level 2: Short Paragraphs",
+                text: "Soccer is a fun team sport. Players kick a round ball down the grassy field. Everyone works together to score goals.",
+                clueText: "<span class='clue-highlight'>Soccer is a fun team sport.</span> Players kick a round ball down the field and work together to score goals.",
+                prompt: "What is this paragraph mostly about?",
+                options: [
+                    "Buying new sports shoes",
+                    "Soccer is an exciting team sport", // Correct (B)
+                    "Drinking cold water after running",
+                    "Riding a skateboard down a hill"
+                ],
+                correct: 1,
+                explanation: "All sentences describe soccer and how players work together as a team."
+            },
+            {
+                id: 9,
+                level: 2,
+                levelName: "Level 2: Short Paragraphs",
+                text: "Sunflowers are amazing plants. They grow taller than most people. Their bright yellow heads turn to follow the sun across the sky.",
+                clueText: "<span class='clue-highlight'>Sunflowers are amazing plants.</span> They grow very tall and follow the sun across the sky.",
+                prompt: "What is the main idea of this clue?",
+                options: [
+                    "Planting red roses in green pots",
+                    "How to bake delicious sunflower seeds",
+                    "Sunflowers are amazing, tall yellow plants", // Correct (C)
+                    "Raking brown leaves in autumn"
+                ],
+                correct: 2,
+                explanation: "The paragraph centers on sunflowers and what makes them unique and amazing."
+            },
+            {
+                id: 10,
+                level: 2,
+                levelName: "Level 2: Short Paragraphs",
+                text: "Kites need wind to fly high. When a strong breeze blows, you run with the string. The kite dances gracefully in the sky.",
+                clueText: "<span class='clue-highlight'>Kites need wind to fly high</span> in the sky. When a breeze blows, you run with the string.",
+                prompt: "What is this paragraph mostly about?",
+                options: [
+                    "How airplanes cross oceans",
+                    "Riding a wooden carousel",
+                    "Building paper airplanes",
+                    "How kites fly high in the wind" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The details all support how wind helps kites fly high in the air."
+            },
+            {
+                id: 11,
+                level: 2,
+                levelName: "Level 2: Short Paragraphs",
+                text: "Libraries are full of quiet treasures. You can read storybooks or explore science facts. Soft chairs make reading peaceful.",
+                clueText: "<span class='highlight-clue'>Libraries are full of quiet treasures.</span> You can read storybooks and explore science facts peacefully.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Libraries are wonderful places to discover and read books", // Correct (A)
+                    "How to buy colorful bookmarks",
+                    "Writing long stories on a computer",
+                    "Playing tag on a school playground"
+                ],
+                correct: 0,
+                explanation: "The paragraph summarizes why libraries are quiet, valuable places to enjoy books."
+            },
+            {
+                id: 12,
+                level: 2,
+                levelName: "Level 2: Short Paragraphs",
+                text: "Apples come in different colors and tastes. Red apples are sweet, while green apples taste crisp and tart. Both are healthy snacks.",
+                clueText: "<span class='clue-highlight'>Apples come in different colors and tastes</span>, making them healthy snacks.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Baking sweet strawberry pies",
+                    "Apples have different colors, flavors, and benefits", // Correct (B)
+                    "Peeling oranges for breakfast",
+                    "Growing tall banana trees"
+                ],
+                correct: 1,
+                explanation: "The text explains how apples vary in colors and tastes while being healthy."
+            },
+
+            // --- LEVEL 3: LONGER PARAGRAPHS (Items 13 - 18) ---
+            {
+                id: 13,
+                level: 3,
+                levelName: "Level 3: Longer Paragraphs",
+                text: "Sea turtles travel thousands of miles across oceans. They use strong flippers to glide gracefully through deep water. Female turtles return to the exact same sandy beach where they were born to lay eggs. They cover their eggs with sand to keep them safe. Sea turtles are remarkable ocean travelers.",
+                clueText: "<span class='clue-highlight'>Sea turtles are remarkable ocean travelers.</span> They travel thousands of miles and return to their birth beaches to lay eggs.",
+                prompt: "What is the main idea of this clue?",
+                options: [
+                    "Building sand castles on beaches",
+                    "Sea turtles are remarkable ocean travelers", // Correct (B)
+                    "How fish breathe with thin gills",
+                    "Sailing wooden boats in storms"
+                ],
+                correct: 1,
+                explanation: "The paragraph describes the long journeys and remarkable habits of sea turtles."
+            },
+            {
+                id: 14,
+                level: 3,
+                levelName: "Level 3: Longer Paragraphs",
+                text: "Recycling protects our environment in many ways. Reusing plastic bottles keeps trash out of oceans and parks. Recycling paper saves thousands of trees from being cut down. When families recycle together, they reduce energy waste. Small recycling habits make a big difference for planet Earth.",
+                clueText: "<span class='clue-highlight'>Recycling protects our environment in many ways.</span> Reusing materials saves trees and reduces waste.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Buying new plastic toys",
+                    "How paper is made in big factories",
+                    "How recycling habits protect the environment", // Correct (C)
+                    "Driving big trash pickup trucks"
+                ],
+                correct: 2,
+                explanation: "The main point highlights how recycling benefits and protects the environment."
+            },
+            {
+                id: 15,
+                level: 3,
+                levelName: "Level 3: Longer Paragraphs",
+                text: "Astronauts undergo intense training before going into space. They practice living in zero gravity inside special airplanes. They wear heavy pressurized suits to practice repairing equipment underwater. Astronauts also learn how to operate complex spacecraft computers. Preparing for space requires hard work and dedication.",
+                clueText: "<span class='clue-highlight'>Astronauts undergo intense training</span> to prepare for space missions through hard work and practice.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Looking at bright distant stars with telescopes",
+                    "How airplanes fly through clouds",
+                    "Fixing broken underwater pipes",
+                    "Astronauts complete intense training to prepare for space" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The paragraph describes all the rigorous training astronauts undergo before traveling to space."
+            },
+            {
+                id: 16,
+                level: 3,
+                levelName: "Level 3: Longer Paragraphs",
+                text: "Honeybees play a vital role in growing our food. As they fly between flowers collecting sweet nectar, pollen sticks to their fuzzy bodies. They spread this pollen to other plants, helping fruits and vegetables grow. Without honeybees, many of our favorite foods could not produce fruit. Bees are essential to nature.",
+                clueText: "<span class='clue-highlight'>Honeybees play a vital role in growing our food</span> by pollinating plants as they fly.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Honeybees are essential for pollinating plants and growing food", // Correct (A)
+                    "How bears search for sweet honey in caves",
+                    "Planting red roses in green gardens",
+                    "Making fruit juice in kitchen blenders"
+                ],
+                correct: 0,
+                explanation: "The paragraph details why honeybees are crucial for pollinating crops and food."
+            },
+            {
+                id: 17,
+                level: 3,
+                levelName: "Level 3: Longer Paragraphs",
+                text: "Bicycle safety keeps riders protected from harm. Always wear a snug-fitting helmet to protect your head if you fall. Check your bicycle brakes and tire air pressure before every ride. Ride on designated bike paths and obey traffic signs. Following safety rules ensures bicycling stays fun and safe.",
+                clueText: "<span class='clue-highlight'>Bicycle safety keeps riders protected from harm.</span> Wearing helmets and following safety rules prevents injuries.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Fixing broken car engines",
+                    "Walking slowly across pedestrian crosswalks",
+                    "How bicycle safety rules protect riders from harm", // Correct (C)
+                    "Buying new shiny red sneakers"
+                ],
+                correct: 2,
+                explanation: "The focus is explaining bicycle safety measures and how they protect riders."
+            },
+            {
+                id: 18,
+                level: 3,
+                levelName: "Level 3: Longer Paragraphs",
+                text: "Volcanoes are powerful natural structures. Magma from deep inside Earth rises toward the surface. When a volcano erupts, red hot lava, ash, and gas escape from the opening. Cooling lava creates new rocky land surfaces over time. Volcanoes reshape our planet in extraordinary ways.",
+                clueText: "<span class='clue-highlight'>Volcanoes are powerful natural structures</span> that reshape our planet during eruptions.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Climbing tall rocky mountain trails",
+                    "How dark rain clouds form in storms",
+                    "Digging deep holes in garden soil",
+                    "Volcanoes are powerful structures that reshape Earth" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The key takeaway is that volcanoes are powerful forces that reshape Earth's surface."
+            }
+        ];
+
+        // State Tracking
+        let player = {
+            avatar: "🕵️‍♂️",
+            name: "",
+            grade: "",
+            lrn: "",
+            teacher: "",
+            xp: 0,
+            stars: 0,
+            streak: 0,
+            startTime: null,
+            endTime: null
+        };
+
+        let currentCaseIdx = 0;
+        let caseAnswers = new Array(questCases.length).fill(null);
+        let hintsUsed = 0;
+        let isMagnifierActive = false;
+        let sfxEnabled = true;
+        let ttsEnabled = true;
+
+        const synth = window.speechSynthesis;
+
+        // --- WEB AUDIO API SOUND GENERATOR ---
+        // Generates arcade sound effects dynamically without external MP3 dependencies
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!sfxEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    // Success fanfare
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    // Low buzz
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.setValueAtTime(150, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'click') {
+                    // Quick tick
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(800, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'win') {
+                    // Celebration jingle
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + (idx * 0.12));
+                        g.gain.setValueAtTime(0.25, now + (idx * 0.12));
+                        g.gain.exponentialRampToValueAtTime(0.01, now + (idx * 0.12) + 0.3);
+                        o.start(now + (idx * 0.12));
+                        o.stop(now + (idx * 0.12) + 0.3);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio play error", e);
+            }
+        }
+
+        // --- AVATAR SELECTION ---
+        function selectAvatar(emoji) {
+            playSound('click');
+            player.avatar = emoji;
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                if (el.getAttribute('data-avatar') === emoji) {
+                    el.classList.add('selected');
+                } else {
+                    el.classList.remove('selected');
+                }
+            });
+        }
+
+        // --- START GAME ---
+        function startGame(e) {
+            e.preventDefault();
+            playSound('click');
+
+            player.name = document.getElementById('regName').value.trim() || 'Detective';
+            player.grade = document.getElementById('regGrade').value.trim() || 'Grade 3';
+            player.lrn = document.getElementById('regLRN').value.trim() || 'N/A';
+            player.teacher = document.getElementById('regTeacher').value.trim() || 'N/A';
+            player.startTime = new Date();
+
+            // Update HUD
+            document.getElementById('hudAvatar').innerText = player.avatar;
+            document.getElementById('hudName').innerText = player.name;
+            document.getElementById('hudMeta').innerText = player.grade;
+
+            document.getElementById('registrationScreen').classList.add('hidden');
+            document.getElementById('gameplayScreen').classList.remove('hidden');
+
+            renderCase();
+        }
+
+        // --- RENDER CASE ---
+        function renderCase() {
+            const q = questCases[currentCaseIdx];
+
+            document.getElementById('levelBadge').innerText = q.levelName;
+            document.getElementById('currentCaseNum').innerText = currentCaseIdx + 1;
+
+            const pct = ((currentCaseIdx + 1) / questCases.length) * 100;
+            document.getElementById('gameProgress').style.width = `${pct}%`;
+
+            const textContainer = document.getElementById('caseText');
+            if (isMagnifierActive) {
+                textContainer.innerHTML = q.clueText;
+            } else {
+                textContainer.innerText = q.text;
+            }
+
+            document.getElementById('casePrompt').innerText = q.prompt;
+
+            // Options Grid (4 items)
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+
+            q.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn bg-white text-slate-800 p-4 rounded-2xl font-bold text-left text-base flex items-center gap-3 shadow-sm";
+                btn.onclick = () => selectOption(i);
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 flex items-center justify-center font-black shrink-0">
+                        ${String.fromCharCode(65 + i)}
+                    </span>
+                    <span>${optText}</span>
+                `;
+                grid.appendChild(btn);
+            });
+
+            // Update Magnifier Button State
+            const magText = document.getElementById('magnifierText');
+            if (isMagnifierActive) {
+                magText.innerText = "Hide Clues";
+            } else {
+                magText.innerText = "Clue Magnifier (Hint)";
+            }
+
+            if (ttsEnabled) {
+                setTimeout(() => readCaseText(), 300);
+            }
+        }
+
+        // --- TOGGLE CLUE MAGNIFIER ---
+        function toggleClueMagnifier() {
+            playSound('click');
+            if (!isMagnifierActive) {
+                hintsUsed++;
+            }
+            isMagnifierActive = !isMagnifierActive;
+            renderCase();
+        }
+
+        // --- SPEECH SYNTHESIS READ ALOUD ---
+        function toggleTTS() {
+            ttsEnabled = !ttsEnabled;
+            const icon = document.getElementById('ttsIcon');
+            const text = document.getElementById('ttsText');
+
+            if (ttsEnabled) {
+                icon.className = "fa-solid fa-headset text-sky-400";
+                text.innerText = "Voice: On";
+                readCaseText();
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                text.innerText = "Voice: Off";
+                synth.cancel();
+            }
+        }
+
+        function toggleSFX() {
+            sfxEnabled = !sfxEnabled;
+            const icon = document.getElementById('sfxIcon');
+            const text = document.getElementById('sfxText');
+
+            if (sfxEnabled) {
+                icon.className = "fa-solid fa-volume-high text-amber-400";
+                text.innerText = "SFX: On";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                text.innerText = "SFX: Off";
+            }
+        }
+
+        function readCaseText() {
+            if (!('speechSynthesis' in window)) return;
+            synth.cancel();
+
+            const q = questCases[currentCaseIdx];
+            let choicesString = q.options.map((opt, idx) => `Option ${String.fromCharCode(65 + idx)}: ${opt}`).join(". ");
+            const fullUtterance = `${q.text}. Question: ${q.prompt}. ${choicesString}`;
+
+            const utterance = new SpeechSynthesisUtterance(fullUtterance);
+            utterance.rate = 0.85;
+            utterance.pitch = 1.0;
+            synth.speak(utterance);
+        }
+
+        // --- SELECT ANSWER & FEEDBACK MODAL ---
+        function selectOption(index) {
+            synth.cancel();
+            const q = questCases[currentCaseIdx];
+            const isCorrect = index === q.correct;
+
+            caseAnswers[currentCaseIdx] = index;
+
+            // Modal elements
+            const modal = document.getElementById('feedbackModal');
+            const box = document.getElementById('feedbackBox');
+            const icon = document.getElementById('feedbackIcon');
+            const title = document.getElementById('feedbackTitle');
+            const desc = document.getElementById('feedbackDesc');
+            const exp = document.getElementById('feedbackExplanation');
+
+            if (isCorrect) {
+                playSound('correct');
+                player.streak++;
+                player.xp += 100 + (player.streak * 10);
+                player.stars++;
+
+                box.className = "bg-white text-slate-900 rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border-4 border-emerald-400";
+                icon.className = "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-emerald-100 text-emerald-600";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                title.innerText = "Case Solved! Excellent!";
+                title.className = "text-2xl font-black text-emerald-600";
+                desc.innerText = `+${100 + (player.streak * 10)} XP Earned! ${player.streak > 1 ? player.streak + 'x Streak Bonus!' : ''}`;
+            } else {
+                playSound('wrong');
+                player.streak = 0;
+
+                box.className = "bg-white text-slate-900 rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border-4 border-rose-400";
+                icon.className = "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-rose-100 text-rose-600";
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                title.innerText = "Not Quite, Detective!";
+                title.className = "text-2xl font-black text-rose-600";
+                desc.innerText = `Correct Answer: Option ${String.fromCharCode(65 + q.correct)}`;
+            }
+
+            exp.innerText = q.explanation;
+
+            // Update HUD
+            document.getElementById('hudXP').innerText = `${player.xp} XP`;
+            document.getElementById('hudStars').innerText = `${player.stars} Stars`;
+            document.getElementById('hudStreak').innerText = `${player.streak}x Streak`;
+
+            modal.classList.remove('hidden');
+        }
+
+        function nextCase() {
+            playSound('click');
+            document.getElementById('feedbackModal').classList.add('hidden');
+            isMagnifierActive = false;
+
+            if (currentCaseIdx < questCases.length - 1) {
+                currentCaseIdx++;
+                renderCase();
+            } else {
+                finishQuest();
+            }
+        }
+
+        // --- FINISH QUEST & RENDER DASHBOARD ---
+        function finishQuest() {
+            synth.cancel();
+            player.endTime = new Date();
+
+            playSound('win');
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            document.getElementById('gameplayScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            let totalCorrect = 0;
+            let lvl1Correct = 0, lvl1Total = 6;
+            let lvl2Correct = 0, lvl2Total = 6;
+            let lvl3Correct = 0, lvl3Total = 6;
+
+            caseAnswers.forEach((ans, idx) => {
+                const isCorrect = ans === questCases[idx].correct;
+                if (isCorrect) {
+                    totalCorrect++;
+                    if (idx < 6) lvl1Correct++;
+                    else if (idx < 12) lvl2Correct++;
+                    else lvl3Correct++;
+                }
+            });
+
+            const scorePct = Math.round((totalCorrect / questCases.length) * 100);
+
+            // Time calculation
+            const diffMs = player.endTime - player.startTime;
+            const secs = Math.floor(diffMs / 1000);
+            const mins = Math.floor(secs / 60);
+            const remSecs = secs % 60;
+
+            // Set Certificate Data
+            document.getElementById('dashAvatar').innerText = player.avatar;
+            document.getElementById('dashName').innerText = player.name;
+            document.getElementById('dashMeta').innerText = `${player.grade} | LRN: ${player.lrn} | Teacher: ${player.teacher}`;
+            document.getElementById('dashDate').innerText = player.endTime.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            document.getElementById('dashScore').innerText = `${scorePct}%`;
+            document.getElementById('dashScoreFraction').innerText = `${totalCorrect} / ${questCases.length} Cases Correct`;
+            document.getElementById('dashXP').innerText = `${player.xp} XP`;
+            document.getElementById('dashTime').innerText = `${mins}m ${remSecs}s`;
+            document.getElementById('dashHints').innerText = `${hintsUsed} Clues Magnified`;
+
+            // Proficiency level
+            const badge = document.getElementById('dashLevelBadge');
+            const desc = document.getElementById('dashLevelDesc');
+            if (scorePct >= 80) {
+                badge.className = "my-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 inline-block";
+                badge.innerText = "Master Detective (Independent)";
+                desc.innerText = "High proficiency in main idea extraction";
+            } else if (scorePct >= 50) {
+                badge.className = "my-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 inline-block";
+                badge.innerText = "Junior Detective (Instructional)";
+                desc.innerText = "Good progress; benefits from guided practice";
+            } else {
+                badge.className = "my-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300 inline-block";
+                badge.innerText = "Rookie Detective (Frustration)";
+                desc.innerText = "Needs extra scaffolding and direct intervention";
+            }
+
+            // Level Progress Bars
+            const p1 = Math.round((lvl1Correct / lvl1Total) * 100);
+            const p2 = Math.round((lvl2Correct / lvl2Total) * 100);
+            const p3 = Math.round((lvl3Correct / lvl3Total) * 100);
+
+            document.getElementById('lvl1Text').innerText = `${lvl1Correct}/${lvl1Total} (${p1}%)`;
+            document.getElementById('lvl1Bar').style.width = `${p1}%`;
+
+            document.getElementById('lvl2Text').innerText = `${lvl2Correct}/${lvl2Total} (${p2}%)`;
+            document.getElementById('lvl2Bar').style.width = `${p2}%`;
+
+            document.getElementById('lvl3Text').innerText = `${lvl3Correct}/${lvl3Total} (${p3}%)`;
+            document.getElementById('lvl3Bar').style.width = `${p3}%`;
+
+            // Diagnostic Summary
+            const diag = document.getElementById('teacherDiagnostic');
+            if (scorePct >= 80) {
+                diag.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Diagnostic Insight:</strong> ${player.name} demonstrated high reading mastery across all levels! Ready for implied main idea challenges.`;
+            } else if (scorePct >= 50) {
+                diag.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation text-amber-600 mr-1"></i> Diagnostic Insight:</strong> ${player.name} handled single sentences well but needs additional guided practice when extracting main ideas from multi-sentence paragraphs.`;
+            } else {
+                diag.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i> Diagnostic Insight:</strong> ${player.name} is operating at frustration level. Recommend using visual text chunking, graphic organizers, and direct audio read-aloud support.`;
+            }
+        }
+
+        // --- CSV EXPORT ---
+        function downloadCSV() {
+            playSound('click');
+            let totalCorrect = 0;
+            caseAnswers.forEach((ans, idx) => {
+                if (ans === questCases[idx].correct) totalCorrect++;
+            });
+            const pct = Math.round((totalCorrect / questCases.length) * 100);
+
+            let csv = [];
+            csv.push(["DETECTIVE ACADEMY - MAIN IDEA GAME LOG"]);
+            csv.push(["Player Name", player.name]);
+            csv.push(["Avatar", player.avatar]);
+            csv.push(["Grade & Section", player.grade]);
+            csv.push(["LRN / Student ID", player.lrn]);
+            csv.push(["Teacher", player.teacher]);
+            csv.push(["Date", player.endTime.toLocaleString()]);
+            csv.push(["Final Score", `${totalCorrect} / 18`]);
+            csv.push(["Percentage Score", `${pct}%`]);
+            csv.push(["Total XP", player.xp]);
+            csv.push(["Clue Hints Used", hintsUsed]);
+            csv.push([]);
+
+            csv.push(["Item #", "Level", "Clue Text", "Player Selected", "Selected Text", "Correct Option", "Correct Text", "Result"]);
+
+            questCases.forEach((q, idx) => {
+                const userAns = caseAnswers[idx];
+                const isCorrect = userAns === q.correct;
+                const userLetter = userAns !== null ? String.fromCharCode(65 + userAns) : "N/A";
+                const userText = userAns !== null ? `"${q.options[userAns].replace(/"/g, '""')}"` : '"No Answer"';
+                const correctLetter = String.fromCharCode(65 + q.correct);
+                const correctText = `"${q.options[q.correct].replace(/"/g, '""')}"`;
+                const textContext = `"${q.text.replace(/"/g, '""')}"`;
+
+                csv.push([
+                    idx + 1,
+                    `"${q.levelName}"`,
+                    textContext,
+                    userLetter,
+                    userText,
+                    correctLetter,
+                    correctText,
+                    isCorrect ? "Correct" : "Incorrect"
+                ]);
+            });
+
+            const csvString = csv.map(row => row.join(",")).join("\n");
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+
+            const safeName = player.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.setAttribute("download", `MainIdea_Quest_${safeName}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- PRINT CERTIFICATE ---
+        function printCertificate() {
+            playSound('click');
+            window.print();
+        }
+
+        // --- RESTART GAME ---
+        function restartGame() {
+            playSound('click');
+            currentCaseIdx = 0;
+            caseAnswers = new Array(questCases.length).fill(null);
+            hintsUsed = 0;
+            isMagnifierActive = false;
+            player.xp = 0;
+            player.stars = 0;
+            player.streak = 0;
+
+            document.getElementById('hudXP').innerText = "0 XP";
+            document.getElementById('hudStars').innerText = "0 Stars";
+            document.getElementById('hudStreak').innerText = "0x Streak";
+
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('registrationScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

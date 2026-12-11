@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Context Clues Pre-Test</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --correct: #16a34a;
+            --correct-bg: #f0fdf4;
+            --incorrect: #dc2626;
+            --incorrect-bg: #fef2f2;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .instructions {
+            background-color: #eef2ff;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+        }
+
+        .target-word {
+            text-decoration: underline;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #results {
+            display: none;
+            text-align: center;
+            background: #eef2ff;
+            border: 2px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        #results h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .score-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Feedback Styling */
+        .feedback {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .correct-answer {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct);
+            color: var(--correct);
+        }
+
+        .incorrect-answer {
+            background-color: var(--incorrect-bg);
+            border: 1px solid var(--incorrect);
+            color: var(--incorrect);
+        }
+
+        .type-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Context Clues Pre-Test</h1>
+        <p>Grade 7 Language Arts</p>
+    </header>
+
+    <div class="instructions">
+        <strong>Instructions:</strong> Read each sentence carefully. Use the context clues (definition, synonym, antonym, example, or inference) to determine the meaning of the underlined word. Select the best answer for each item.
+    </div>
+
+    <div id="results">
+        <h2>Test Complete!</h2>
+        <p class="score-text">Your Score: <span id="score-val">0</span> / 25</p>
+        <p id="score-message"></p>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="button" class="btn-submit" onclick="gradeQuiz()">Submit Pre-Test</button>
+    </form>
+</div>
+
+<script>
+const quizData = [
+    // Definition / Restatement (1-5)
+    {
+        type: "Definition / Restatement",
+        question: "The scientist studied <span class='target-word'>nocturnal</span> animals, which are creatures that stay active at night and sleep during the day.",
+        options: ["Animals that fly", "Creatures active at night", "Animals that live underwater", "Creatures that eat plants"],
+        answer: 1,
+        explanation: "The definition is directly given right after the comma: 'creatures that stay active at night'."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "The teacher asked for a <span class='target-word'>concise</span> summary, meaning one that is short and gets straight to the point.",
+        options: ["Long and detailed", "Creative and funny", "Short and to the point", "Difficult to read"],
+        answer: 2,
+        explanation: "The phrase 'meaning one that is short and gets straight to the point' directly restates the meaning."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "Her <span class='target-word'>benevolence</span>, or natural tendency to do good and show kindness, made her beloved.",
+        options: ["Kindness and goodwill", "Anger and hostility", "Shyness", "Wealth and power"],
+        answer: 0,
+        explanation: "The phrase set off by 'or' explicitly defines benevolence as doing good and showing kindness."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "An <span class='target-word'>arid</span> climate—a region that receives almost no rainfall—makes farming very difficult.",
+        options: ["Cold and snowy", "Extremely dry", "Tropical and humid", "Windy and stormy"],
+        answer: 1,
+        explanation: "The dash defines an arid climate as a region that receives almost no rainfall."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "The old manuscript was <span class='target-word'>illegible</span>, meaning it was impossible to read.",
+        options: ["Very old", "Impossible to read", "Written in gold", "Easy to understand"],
+        answer: 1,
+        explanation: "The statement 'meaning it was impossible to read' provides the exact restatement."
+    },
+
+    // Synonym Clues (6-10)
+    {
+        type: "Synonym Clue",
+        question: "The manager was <span class='target-word'>furious</span> about the mistake, and his angry reaction frightened the staff.",
+        options: ["Calm", "Confused", "Angry", "Pleased"],
+        answer: 2,
+        explanation: "'Angry' serves as a direct synonym for 'furious' in the sentence."
+    },
+    {
+        type: "Synonym Clue",
+        question: "The lost hiker was <span class='target-word'>exhausted</span> after wandering for hours, completely worn out from the heat.",
+        options: ["Worn out", "Excited", "Lost", "Hungry"],
+        answer: 0,
+        explanation: "'Worn out' is a synonym offered in the sentence to describe his state of exhaustion."
+    },
+    {
+        type: "Synonym Clue",
+        question: "The mansion looked <span class='target-word'>immense</span>, towering over the small village like a huge giant.",
+        options: ["Tiny", "Huge", "Old", "Beautiful"],
+        answer: 1,
+        explanation: "'Huge' acts as the synonym describing the size of the mansion."
+    },
+    {
+        type: "Synonym Clue",
+        question: "Water is <span class='target-word'>essential</span> for all living organisms, making it vital to protect our rivers.",
+        options: ["Vital / Necessary", "Optional", "Harmful", "Scarce"],
+        answer: 0,
+        explanation: "'Vital' is the synonym used in the second clause corresponding to 'essential'."
+    },
+    {
+        type: "Synonym Clue",
+        question: "The detective carefully examined the <span class='target-word'>puzzling</span> evidence, hoping to solve the mysterious case.",
+        options: ["Clear", "Mysterious", "Simple", "Old"],
+        answer: 1,
+        explanation: "'Mysterious' acts as a synonym clue indicating that the evidence was puzzling."
+    },
+
+    // Antonym / Contrast Clues (11-15)
+    {
+        type: "Antonym / Contrast Clue",
+        question: "Unlike her <span class='target-word'>garrulous</span> sister who talks constantly, Elena is quiet and rarely speaks.",
+        options: ["Quiet", "Talkative", "Polite", "Intelligent"],
+        answer: 1,
+        explanation: "The word 'Unlike' signals a contrast with Elena who is quiet, meaning garrulous means talkative."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "While the first math problem was <span class='target-word'>intricate</span>, the second was simple and direct.",
+        options: ["Complicated", "Easy", "Short", "Boring"],
+        answer: 0,
+        explanation: "The word 'While' sets up a contrast between 'intricate' and 'simple'."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "Although Marcus was usually <span class='target-word'>frugal</span> with his money, he unexpectedly spent all his savings.",
+        options: ["Generous", "Careful with money", "Careless", "Rich"],
+        answer: 1,
+        explanation: "'Although' contrasts spending all savings with being usually frugal (thrifty/careful with money)."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "Instead of being <span class='target-word'>lethargic</span> like he usually is on rainy days, David was full of energy.",
+        options: ["Energetic", "Sluggish / Lacking energy", "Sad", "Focused"],
+        answer: 1,
+        explanation: "'Instead of' contrasts lethargic with being 'full of energy'."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "While some team members were <span class='target-word'>pessimistic</span> about winning, the coach stayed hopeful.",
+        options: ["Expecting the worst", "Confident", "Excited", "Indifferent"],
+        answer: 0,
+        explanation: "The sentence contrasts pessimistic with 'hopeful'."
+    },
+
+    // Example Clues (16-20)
+    {
+        type: "Example Clue",
+        question: "<span class='target-word'>Confections</span>, such as chocolates, gummy bears, and lollipops, sell quickly during holidays.",
+        options: ["Baked goods", "Sweets / Candies", "Dairy products", "Salty snacks"],
+        answer: 1,
+        explanation: "The examples (chocolates, gummy bears, lollipops) show that confections are candies or sweets."
+    },
+    {
+        type: "Example Clue",
+        question: "The forest is home to abundant <span class='target-word'>fauna</span>, including deer, bears, wolves, and eagles.",
+        options: ["Plant life", "Animal life", "Rock formations", "Water sources"],
+        answer: 1,
+        explanation: "Deer, bears, wolves, and eagles are all examples of animals."
+    },
+    {
+        type: "Example Clue",
+        question: "You should eat more <span class='target-word'>legumes</span>, for example, lentils, chickpeas, and black beans.",
+        options: ["Grains", "Beans and pulses", "Citrus fruits", "Root vegetables"],
+        answer: 1,
+        explanation: "Lentils, chickpeas, and black beans are specific examples of legumes."
+    },
+    {
+        type: "Example Clue",
+        question: "The library carries many <span class='target-word'>periodicals</span>, including weekly magazines and daily newspapers.",
+        options: ["Handwritten letters", "Publications printed regularly", "Hardcover novels", "Digital audiobooks"],
+        answer: 1,
+        explanation: "Weekly magazines and daily newspapers are publications issued at regular intervals."
+    },
+    {
+        type: "Example Clue",
+        question: "Major <span class='target-word'>metropolis</span> areas, like New York City, Tokyo, and London, have large populations.",
+        options: ["Rural villages", "Large cities", "Islands", "Small towns"],
+        answer: 1,
+        explanation: "NYC, Tokyo, and London are all examples of large, dense cities."
+    },
+
+    // General Logic / Inference (21-25)
+    {
+        type: "Inference Clue",
+        question: "The crowd let out an <span class='target-word'>audible</span> gasp when the magician vanished, proving everyone could hear it.",
+        options: ["Loud enough to be heard", "Silent", "Visible", "Frightening"],
+        answer: 0,
+        explanation: "The logic in 'proving everyone could hear it' shows that audible means able to be heard."
+    },
+    {
+        type: "Inference Clue",
+        question: "After working twelve hours straight without a single break, Maya felt <span class='target-word'>fatigued</span>.",
+        options: ["Extremely tired", "Relaxed", "Confused", "Hungry"],
+        answer: 0,
+        explanation: "Working 12 hours straight without a break logically leads to extreme tiredness."
+    },
+    {
+        type: "Inference Clue",
+        question: "Because the evidence against the suspect was completely <span class='target-word'>fabricated</span>, the judge dismissed the case.",
+        options: ["Proven true", "Faked / Made up", "Important", "Official"],
+        answer: 1,
+        explanation: "If a judge dismisses a case because of the evidence, it logically means the evidence was faked or fabricated."
+    },
+    {
+        type: "Inference Clue",
+        question: "The smell of fresh bread began to <span class='target-word'>pervade</span> the house, reaching every room from kitchen to attic.",
+        options: ["Disappear from", "Spread throughout", "Destroy", "Clean"],
+        answer: 1,
+        explanation: "Reaching 'every room from kitchen to attic' shows that the smell spread throughout the house."
+    },
+    {
+        type: "Inference Clue",
+        question: "She picked up the fragile crystal vase with extreme <span class='target-word'>caution</span> so she wouldn't drop it.",
+        options: ["Speed", "Carefulness", "Anger", "Force"],
+        answer: 1,
+        explanation: "Handling a fragile item so as not to drop it implies being very careful."
+    }
+];
+
+function renderQuiz() {
+    const container = document.getElementById('questions-container');
+    container.innerHTML = quizData.map((item, qIndex) => `
+        <div class="question-card" id="q-card-${qIndex}">
+            <span class="type-badge">${item.type}</span>
+            <div class="question-title">${qIndex + 1}. ${item.question}</div>
+            <div class="options">
+                ${item.options.map((opt, oIndex) => `
+                    <label class="option-label">
+                        <input type="radio" name="question-${qIndex}" value="${oIndex}">
+                        ${opt}
+                    </label>
+                `).join('')}
+            </div>
+            <div class="feedback" id="feedback-${qIndex}"></div>
+        </div>
+    `).join('');
+}
+
+function gradeQuiz() {
+    let score = 0;
+
+    quizData.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+        const feedbackEl = document.getElementById(`feedback-${index}`);
+        
+        if (selected) {
+            const userChoice = parseInt(selected.value);
+            if (userChoice === item.answer) {
+                score++;
+                feedbackEl.className = "feedback correct-answer";
+                feedbackEl.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+            } else {
+                feedbackEl.className = "feedback incorrect-answer";
+                feedbackEl.innerHTML = `<strong>Incorrect.</strong> Correct answer: <em>${item.options[item.answer]}</em>.<br>${item.explanation}`;
+            }
+        } else {
+            feedbackEl.className = "feedback incorrect-answer";
+            feedbackEl.innerHTML = `<strong>Not Answered.</strong> Correct answer: <em>${item.options[item.answer]}</em>.<br>${item.explanation}`;
+        }
+        feedbackEl.style.display = "block";
+    });
+
+    const resultsDiv = document.getElementById('results');
+    document.getElementById('score-val').innerText = score;
+    
+    const msg = document.getElementById('score-message');
+    if (score >= 22) {
+        msg.innerText = "Excellent work! You have strong context clue skills.";
+    } else if (score >= 17) {
+        msg.innerText = "Good job! You understand most context clue types well.";
+    } else {
+        msg.innerText = "Keep practicing! Review the explanations below to improve your skills.";
+    }
+
+    resultsDiv.style.display = "block";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initialize quiz on load
+window.onload = renderQuiz;
+</script>
+
+</body>
+</html>

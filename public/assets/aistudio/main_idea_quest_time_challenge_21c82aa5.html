@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Idea Quest: Time Challenge Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Lexend for dyslexic-friendly / clear legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Celebration Effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #065f46 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            color: #0f172a;
+            border: 3px solid #fbbf24;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        .clue-highlight {
+            background-color: #fef08a;
+            color: #854d0e;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            border-bottom: 3px solid #eab308;
+            display: inline-block;
+            animation: pulseGlow 1.5s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 4px #fde047; }
+            100% { box-shadow: 0 0 12px #eab308; }
+        }
+
+        .timer-warning {
+            animation: pulseRed 0.8s infinite alternate;
+        }
+
+        @keyframes pulseRed {
+            0% { color: #f87171; border-color: #ef4444; }
+            100% { color: #dc2626; border-color: #b91c1c; transform: scale(1.03); }
+        }
+
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid #cbd5e1;
+        }
+        .option-btn:hover {
+            border-color: #0284c7;
+            background-color: #f0f9ff;
+            transform: translateX(4px);
+        }
+        .option-btn.selected {
+            border-color: #0369a1;
+            background-color: #e0f2fe;
+        }
+
+        /* Printable PDF / Certificate Styles */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .certificate-border {
+                border: 8px double #065f46 !important;
+                padding: 20px !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between p-3 md:p-6 min-h-screen">
+
+    <!-- Header -->
+    <header class="max-w-5xl w-full mx-auto flex justify-between items-center mb-4 no-print">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-amber-400 text-slate-900 rounded-2xl flex items-center justify-center font-black text-2xl shadow-lg border-2 border-amber-200">
+                <i class="fa-solid fa-stopwatch font-black"></i>
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black text-amber-300 tracking-wide drop-shadow-md">MAIN IDEA QUEST</h1>
+                <p class="text-xs text-emerald-300 font-bold tracking-widest uppercase">Time Challenge Edition</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Audio SFX Toggle -->
+            <button id="sfxToggle" onclick="toggleSFX()" class="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-amber-400 rounded-xl border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i id="sfxIcon" class="fa-solid fa-volume-high"></i>
+                <span id="sfxText" class="hidden sm:inline">SFX: On</span>
+            </button>
+            <!-- Voice Read Aloud Toggle -->
+            <button id="ttsToggle" onclick="toggleTTS()" class="px-3 py-2 bg-slate-800/80 hover:bg-slate-700 text-sky-400 rounded-xl border border-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+                <i id="ttsIcon" class="fa-solid fa-headset"></i>
+                <span id="ttsText" class="hidden sm:inline">Voice: On</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto flex-grow flex flex-col justify-center">
+
+        <!-- SCREEN 1: REGISTRATION & TIMER CONFIGURATION -->
+        <div id="registrationScreen" class="game-card rounded-3xl p-6 md:p-8 space-y-6 max-w-2xl mx-auto w-full">
+            <div class="text-center space-y-2">
+                <span class="px-4 py-1 bg-emerald-100 text-emerald-800 rounded-full font-black text-xs uppercase tracking-widest">Player Registration</span>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900">Set Up Your Time Mission</h2>
+                <p class="text-slate-600 text-sm">Enter your player info and choose your preferred timer mode!</p>
+            </div>
+
+            <form onsubmit="startGame(event)" class="space-y-6">
+                <!-- Avatar Options -->
+                <div>
+                    <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2 text-center">Select Your Explorer Badge</label>
+                    <div class="grid grid-cols-4 gap-3 max-w-md mx-auto">
+                        <div onclick="selectAvatar('⏱️')" class="avatar-option selected border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center cursor-pointer" data-avatar="⏱️">
+                            <span class="text-4xl">⏱️</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Speedy</p>
+                        </div>
+                        <div onclick="selectAvatar('🕵️‍♂️')" class="avatar-option border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center cursor-pointer" data-avatar="🕵️‍♂️">
+                            <span class="text-4xl">🕵️‍♂️</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Sleuth</p>
+                        </div>
+                        <div onclick="selectAvatar('🦉')" class="avatar-option border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center cursor-pointer" data-avatar="🦉">
+                            <span class="text-4xl">🦉</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Professor</p>
+                        </div>
+                        <div onclick="selectAvatar('🚀')" class="avatar-option border-2 border-slate-200 bg-slate-50 p-3 rounded-2xl text-center cursor-pointer" data-avatar="🚀">
+                            <span class="text-4xl">🚀</span>
+                            <p class="text-[10px] font-bold text-slate-600 mt-1">Ace</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Fields -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1" for="regName">Student Full Name *</label>
+                        <input type="text" id="regName" required placeholder="e.g., Jordan Lee" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-semibold text-slate-800">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" for="regGrade">Grade / Section *</label>
+                            <input type="text" id="regGrade" required placeholder="e.g., Grade 3 - Oak" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-semibold text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" for="regLRN">Student LRN / ID</label>
+                            <input type="text" id="regLRN" placeholder="e.g., 10293847" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none font-semibold text-slate-800">
+                        </div>
+                    </div>
+
+                    <!-- Timer Mode Selection -->
+                    <div>
+                        <label class="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2">Select Mission Timer Mode *</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                            <label class="border-2 border-slate-200 p-3 rounded-xl cursor-pointer hover:border-emerald-500 flex flex-col items-center justify-center text-center">
+                                <input type="radio" name="timerMode" value="180" checked class="accent-emerald-600 mb-1">
+                                <span class="text-sm font-extrabold text-slate-800">3 Mins</span>
+                                <span class="text-[10px] text-slate-500 font-bold">Fast Sprint</span>
+                            </label>
+                            <label class="border-2 border-slate-200 p-3 rounded-xl cursor-pointer hover:border-emerald-500 flex flex-col items-center justify-center text-center">
+                                <input type="radio" name="timerMode" value="300" class="accent-emerald-600 mb-1">
+                                <span class="text-sm font-extrabold text-slate-800">5 Mins</span>
+                                <span class="text-[10px] text-slate-500 font-bold">Standard</span>
+                            </label>
+                            <label class="border-2 border-slate-200 p-3 rounded-xl cursor-pointer hover:border-emerald-500 flex flex-col items-center justify-center text-center">
+                                <input type="radio" name="timerMode" value="600" class="accent-emerald-600 mb-1">
+                                <span class="text-sm font-extrabold text-slate-800">10 Mins</span>
+                                <span class="text-[10px] text-slate-500 font-bold">Relaxed</span>
+                            </label>
+                            <label class="border-2 border-slate-200 p-3 rounded-xl cursor-pointer hover:border-emerald-500 flex flex-col items-center justify-center text-center">
+                                <input type="radio" name="timerMode" value="0" class="accent-emerald-600 mb-1">
+                                <span class="text-sm font-extrabold text-slate-800">Untimed</span>
+                                <span class="text-[10px] text-slate-500 font-bold">Stopwatch</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-black rounded-2xl shadow-lg border-2 border-emerald-300 text-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    Start Mission Challenge <i class="fa-solid fa-play"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- SCREEN 2: GAMEPLAY SCREEN -->
+        <div id="gameplayScreen" class="hidden space-y-4">
+            
+            <!-- Top HUD Bar -->
+            <div class="bg-slate-900/90 border-2 border-amber-400/40 rounded-2xl p-3 md:p-4 flex flex-wrap justify-between items-center gap-3 backdrop-blur-md">
+                <!-- Player Avatar & Name -->
+                <div class="flex items-center gap-3">
+                    <span id="hudAvatar" class="text-3xl bg-slate-800 p-2 rounded-xl border border-slate-700">⏱️</span>
+                    <div>
+                        <h3 id="hudName" class="font-black text-amber-300 leading-tight">Student Player</h3>
+                        <p id="hudMeta" class="text-[11px] text-slate-400 font-bold">Grade Level</p>
+                    </div>
+                </div>
+
+                <!-- Prominent Countdown Timer Display -->
+                <div id="timerContainer" class="bg-slate-800 border-2 border-amber-400 px-4 py-2 rounded-2xl flex items-center gap-2 text-amber-300 font-black text-lg md:text-xl shadow-inner">
+                    <i class="fa-solid fa-stopwatch text-amber-400 text-2xl"></i>
+                    <span id="timerDisplay">03:00</span>
+                </div>
+
+                <!-- Stats HUD -->
+                <div class="flex items-center gap-3 text-xs md:text-sm font-black">
+                    <div class="bg-amber-500/20 text-amber-300 border border-amber-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-amber-400"></i>
+                        <span id="hudXP">0 XP</span>
+                    </div>
+                    <div class="bg-rose-500/20 text-rose-300 border border-rose-500/40 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-bolt text-rose-400"></i>
+                        <span id="hudStreak">0x Streak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level & Progress Bar -->
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-3 flex flex-wrap justify-between items-center gap-2">
+                <span id="levelBadge" class="px-3 py-1 bg-emerald-400 text-slate-900 rounded-lg text-xs font-black uppercase tracking-wider">
+                    Level 1: Single Sentences
+                </span>
+                <span class="text-xs font-bold text-slate-300">Item <span id="currentNum">1</span> of 15</span>
+                <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+                    <div id="gameProgress" class="bg-gradient-to-r from-emerald-400 to-amber-400 h-full rounded-full transition-all duration-300" style="width: 6%;"></div>
+                </div>
+            </div>
+
+            <!-- Question & Passages Card -->
+            <div class="game-card rounded-3xl p-6 md:p-8 space-y-6">
+                
+                <!-- Audio and Clue Toolbar -->
+                <div class="flex flex-wrap justify-between items-center border-b border-slate-200 pb-3 gap-2">
+                    <button onclick="readCurrentPassage()" class="px-3.5 py-2 bg-sky-100 hover:bg-sky-200 text-sky-800 rounded-xl font-bold text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-volume-high text-base"></i> Read Passage & Choices
+                    </button>
+
+                    <button id="clueHintBtn" onclick="toggleClueHighlight()" class="px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-xl font-bold text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+                        <span id="hintBtnText">Highlight Clues</span>
+                    </button>
+                </div>
+
+                <!-- Reading Context Box -->
+                <div class="bg-slate-50 border-2 border-emerald-200 p-5 md:p-6 rounded-2xl min-h-[110px] flex items-center">
+                    <p id="passageText" class="text-lg md:text-2xl font-bold leading-relaxed text-slate-800">
+                        <!-- Dynamic passage text -->
+                    </p>
+                </div>
+
+                <!-- Question Prompt -->
+                <div>
+                    <h3 id="questionPrompt" class="text-base md:text-lg font-black text-slate-800">
+                        What is this passage mostly about?
+                    </h3>
+                </div>
+
+                <!-- 4 Options (A, B, C, D) Grid -->
+                <div id="optionsGrid" class="grid grid-cols-1 gap-3">
+                    <!-- Dynamic choices -->
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FEEDBACK MODAL -->
+        <div id="feedbackModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div id="feedbackBox" class="bg-white text-slate-900 rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border-4 transform transition-all scale-95">
+                <div class="text-center space-y-2">
+                    <div id="feedbackIcon" class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl">
+                        <!-- Dynamic icon -->
+                    </div>
+                    <h3 id="feedbackTitle" class="text-2xl font-black">Title</h3>
+                    <p id="feedbackDesc" class="text-sm font-semibold text-slate-600">Feedback description</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs md:text-sm space-y-1">
+                    <p class="font-bold text-slate-700">Key Takeaway:</p>
+                    <p id="feedbackExplanation" class="text-slate-600 italic">Explanation here...</p>
+                </div>
+
+                <button onclick="nextQuestion()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-base transition flex items-center justify-center gap-2">
+                    Next Item <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: DASHBOARD & CERTIFICATE -->
+        <div id="dashboardScreen" class="hidden space-y-6">
+            
+            <!-- Dashboard Toolbar -->
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-wrap justify-between items-center gap-3 no-print">
+                <div class="flex items-center gap-2 text-amber-300 font-black text-sm">
+                    <i class="fa-solid fa-award text-lg"></i>
+                    <span>Mission Complete - Student Performance Dashboard</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="downloadCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-file-excel text-sm"></i> Download Excel / CSV
+                    </button>
+                    <button onclick="printCertificate()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-print text-sm"></i> Print Certificate / PDF
+                    </button>
+                    <button onclick="restartGame()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs border border-slate-700 transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Play Again
+                    </button>
+                </div>
+            </div>
+
+            <!-- Printable Certificate Container -->
+            <div class="game-card rounded-3xl p-6 md:p-10 space-y-6 certificate-border">
+                
+                <!-- Certificate Header -->
+                <div class="text-center border-b border-amber-200 pb-6 space-y-2">
+                    <div class="inline-block p-3 bg-amber-100 text-amber-800 rounded-2xl mb-1">
+                        <i class="fa-solid fa-trophy text-4xl"></i>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">CERTIFICATE OF ACHIEVEMENT</h2>
+                    <p class="text-xs font-black text-emerald-700 tracking-widest uppercase">Main Idea Quest: Time Challenge Edition</p>
+                </div>
+
+                <!-- Student Profile Summary -->
+                <div class="flex flex-wrap justify-between items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 gap-4">
+                    <div class="flex items-center gap-3">
+                        <span id="dashAvatar" class="text-4xl">⏱️</span>
+                        <div>
+                            <h3 id="dashName" class="text-xl font-black text-slate-900">Student Name</h3>
+                            <p id="dashMeta" class="text-xs font-bold text-slate-500">Grade & Section | LRN</p>
+                        </div>
+                    </div>
+                    <div class="text-right text-xs text-slate-500 font-bold">
+                        <p>Date Completed:</p>
+                        <p id="dashDate" class="text-slate-800 font-black text-sm">Date</p>
+                    </div>
+                </div>
+
+                <!-- Performance Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    
+                    <div class="bg-amber-50 border-2 border-amber-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-amber-800">Final Score</span>
+                        <div id="dashScore" class="text-3xl font-black text-amber-600 my-1">0%</div>
+                        <span id="dashScoreFraction" class="text-xs font-bold text-slate-600">0/15 Correct</span>
+                    </div>
+
+                    <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-emerald-800">Total XP</span>
+                        <div id="dashXP" class="text-3xl font-black text-emerald-600 my-1">0</div>
+                        <span class="text-xs font-bold text-slate-600">Quest Points</span>
+                    </div>
+
+                    <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-sky-800">Proficiency Level</span>
+                        <div id="dashLevelBadge" class="my-1.5 px-3 py-1 rounded-full text-xs font-black bg-sky-200 text-sky-900 inline-block">
+                            Calculating
+                        </div>
+                        <p id="dashLevelDesc" class="text-[11px] font-semibold text-slate-500">Reading Status</p>
+                    </div>
+
+                    <div class="bg-indigo-50 border-2 border-indigo-200 p-4 rounded-2xl text-center">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800">Time Recorded</span>
+                        <div id="dashTime" class="text-2xl font-black text-indigo-600 my-1">0m 0s</div>
+                        <span id="dashHints" class="text-xs font-bold text-slate-600">0 Hints Used</span>
+                    </div>
+
+                </div>
+
+                <!-- Difficulty Progress Bars -->
+                <div class="space-y-3 pt-2">
+                    <h4 class="text-sm font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-chart-column text-emerald-600"></i> Performance Breakdown by Item Difficulty
+                    </h4>
+
+                    <!-- Tier 1 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-700">Tier 1: Single Sentences (Items 1–5)</span>
+                            <span id="tier1Text" class="text-emerald-700">0/5</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="tier1Bar" class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tier 2 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-700">Tier 2: Short Paragraphs (Items 6–10)</span>
+                            <span id="tier2Text" class="text-sky-700">0/5</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="tier2Bar" class="bg-sky-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tier 3 -->
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-700">Tier 3: Longer Paragraphs (Items 11–15)</span>
+                            <span id="tier3Text" class="text-indigo-700">0/5</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="tier3Bar" class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Diagnostic Summary -->
+                <div id="teacherDiagnostic" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+                    <!-- Diagnostic notes -->
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        // 15 Scaffolded Items across 3 difficulty tiers (5 items per tier)
+        // Options A-D with balanced non-patterned key distribution: A=4, B=3, C=4, D=4
+        const gameItems = [
+            // --- TIER 1: SINGLE SENTENCES (Items 1 - 5) ---
+            {
+                id: 1,
+                tier: 1,
+                tierName: "Tier 1: Single Sentences",
+                text: "Dogs bark loudly to warn their families when strangers arrive near the house.",
+                clueText: "<span class='clue-highlight'>Dogs bark loudly to warn</span> their families when strangers arrive.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Why dogs bark at strangers", // Correct (A)
+                    "How to build a dog house",
+                    "Feeding small puppies milk",
+                    "Cats climbing high garden trees"
+                ],
+                correct: 0,
+                explanation: "The sentence explains that dogs bark loudly to warn their families."
+            },
+            {
+                id: 2,
+                tier: 1,
+                tierName: "Tier 1: Single Sentences",
+                text: "Milk provides strong calcium that helps children build healthy bones.",
+                clueText: "<span class='clue-highlight'>Milk provides strong calcium</span> that helps build healthy bones.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Eating green salad for dinner",
+                    "How milk helps build strong bones", // Correct (B)
+                    "Drinking cold lemon soda",
+                    "Baking sweet birthday cakes"
+                ],
+                correct: 1,
+                explanation: "The main focus is describing how milk builds strong bones."
+            },
+            {
+                id: 3,
+                tier: 1,
+                tierName: "Tier 1: Single Sentences",
+                text: "Lighthouses shine bright lights across the ocean to keep ships safe.",
+                clueText: "<span class='clue-highlight'>Lighthouses shine bright lights</span> to keep ships safe.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Swimming in deep rivers",
+                    "Building sand castles on beaches",
+                    "How lighthouses shine light to keep ships safe", // Correct (C)
+                    "Flying kites on windy hills"
+                ],
+                correct: 2,
+                explanation: "The sentence highlights that lighthouses use bright light to guide ships safely."
+            },
+            {
+                id: 4,
+                tier: 1,
+                tierName: "Tier 1: Single Sentences",
+                text: "Helmets shield your head from dangerous injuries when riding a bicycle.",
+                clueText: "<span class='clue-highlight'>Helmets shield your head</span> from injuries when riding a bicycle.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Washing your school shoes",
+                    "Riding a fast yellow bus",
+                    "Walking softly on grass",
+                    "How helmets shield your head during bike rides" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The main point is that helmets shield your head from bicycle injuries."
+            },
+            {
+                id: 5,
+                tier: 1,
+                tierName: "Tier 1: Single Sentences",
+                text: "Apples are sweet fruits that grow on tall leafy trees in the fall.",
+                clueText: "<span class='clue-highlight'>Apples are sweet fruits</span> that grow on tall trees.",
+                prompt: "What is this sentence mostly about?",
+                options: [
+                    "Sweet apples that grow on trees", // Correct (A)
+                    "Baking chocolate cookies",
+                    "Planting red flowers in gardens",
+                    "Buying fresh carrots at stores"
+                ],
+                correct: 0,
+                explanation: "The sentence describes sweet apples and where they grow."
+            },
+
+            // --- TIER 2: SHORT PARAGRAPHS (Items 6 - 10) ---
+            {
+                id: 6,
+                tier: 2,
+                tierName: "Tier 2: Short Paragraphs",
+                text: "Beavers are busy builders. They use sharp teeth to chop down small trees. Then they build wooden dams across cold rivers.",
+                clueText: "<span class='clue-highlight'>Beavers are busy builders.</span> They chop down trees to build wooden dams across rivers.",
+                prompt: "What is the main idea of this story?",
+                options: [
+                    "Eagles making big nests",
+                    "Rivers freezing during winter",
+                    "Beavers are busy animal builders", // Correct (C)
+                    "Fishing in small ponds"
+                ],
+                correct: 2,
+                explanation: "The passage introduces beavers as busy builders and shows how they build dams."
+            },
+            {
+                id: 7,
+                tier: 2,
+                tierName: "Tier 2: Short Paragraphs",
+                text: "Winter is very cold. White snow falls soft from dark clouds. Children wear thick warm coats to play outside.",
+                clueText: "<span class='clue-highlight'>Winter is very cold.</span> White snow falls and children wear thick warm coats.",
+                prompt: "What is this short story mostly about?",
+                options: [
+                    "Hot summer swimming days",
+                    "Cold winter weather and snow", // Correct (B)
+                    "Buying new colorful shoes",
+                    "Planting sunflower seeds"
+                ],
+                correct: 1,
+                explanation: "All sentences describe cold winter weather, snow, and wearing warm clothing."
+            },
+            {
+                id: 8,
+                tier: 2,
+                tierName: "Tier 2: Short Paragraphs",
+                text: "Ducks live near lakes. They have webbed feet to paddle through water. They dive deep to catch small bugs to eat.",
+                clueText: "<span class='clue-highlight'>Ducks live near lakes</span> and have special traits to paddle and find food.",
+                prompt: "What is the main idea?",
+                options: [
+                    "How birds fly in clouds",
+                    "Catching worms in backyard soil",
+                    "Swimming pools filled with water",
+                    "Facts about how ducks live near lakes" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The paragraph gives facts about how ducks live, paddle, and find food near lakes."
+            },
+            {
+                id: 9,
+                tier: 2,
+                tierName: "Tier 2: Short Paragraphs",
+                text: "Trees are valuable plants. They give us clean air to breathe. Birds build safe nests in their tall branches.",
+                clueText: "<span class='clue-highlight'>Trees are valuable plants.</span> They give clean air and nests for birds.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Trees are valuable and helpful to nature", // Correct (A)
+                    "Birds flying far away south",
+                    "Cutting wood for campfires",
+                    "Growing green lawns"
+                ],
+                correct: 0,
+                explanation: "The main point explains why trees are valuable plants for air and wildlife."
+            },
+            {
+                id: 10,
+                tier: 2,
+                tierName: "Tier 2: Short Paragraphs",
+                text: "Bees are hardworking insects. They fly from flower to flower to gather sweet nectar. They make delicious honey in hives.",
+                clueText: "<span class='clue-highlight'>Bees are hardworking insects.</span> They gather nectar to make honey in hives.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Red roses in the yard",
+                    "Bears sleeping in dark caves",
+                    "Bees are hardworking insects that make honey", // Correct (C)
+                    "Watering flowers with a hose"
+                ],
+                correct: 2,
+                explanation: "The paragraph describes how hardworking bees collect nectar to make honey."
+            },
+
+            // --- TIER 3: LONGER PARAGRAPHS (Items 11 - 15) ---
+            {
+                id: 11,
+                tier: 3,
+                tierName: "Tier 3: Longer Paragraphs",
+                text: "Sea turtles travel thousands of miles across oceans. They use strong flippers to glide through water. Female turtles return to the exact same sandy beach where they were born to lay eggs. Sea turtles are remarkable ocean travelers.",
+                clueText: "<span class='clue-highlight'>Sea turtles are remarkable ocean travelers.</span> They travel thousands of miles and return to their birth beaches.",
+                prompt: "What is the main idea of this story?",
+                options: [
+                    "Building sand castles on beaches",
+                    "Sea turtles are remarkable ocean travelers", // Correct (B)
+                    "How fish breathe with thin gills",
+                    "Sailing wooden boats in storms"
+                ],
+                correct: 1,
+                explanation: "The main idea highlights that sea turtles are remarkable long-distance ocean travelers."
+            },
+            {
+                id: 12,
+                tier: 3,
+                tierName: "Tier 3: Longer Paragraphs",
+                text: "Getting enough sleep is vital for your health. Sleep helps your brain process what you learned at school. It rests your tired muscles so you feel strong tomorrow. Children need about nine hours of sleep every night to stay healthy.",
+                clueText: "<span class='clue-highlight'>Getting enough sleep is vital for your health.</span> Sleep helps your brain and rests your muscles.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Setting alarm clocks early",
+                    "Feeling tired during school classes",
+                    "Dreaming about flying high",
+                    "Why getting enough sleep is vital for health" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The text explains the importance of sleep for brain health, muscle strength, and energy."
+            },
+            {
+                id: 13,
+                tier: 3,
+                tierName: "Tier 3: Longer Paragraphs",
+                text: "The sun is a powerful source of clean solar energy. Solar panels absorb sunlight and convert it into electricity. This clean energy can power lights and appliances in houses without pollution. Solar power is a smart choice for our planet.",
+                clueText: "<span class='clue-highlight'>The sun is a powerful source of clean solar energy.</span> Solar panels turn sunlight into clean power.",
+                prompt: "What is the main idea?",
+                options: [
+                    "The sun is a powerful source of clean solar energy", // Correct (A)
+                    "Turning off light switches",
+                    "Buying glass panels at stores",
+                    "Coal burning in big furnaces"
+                ],
+                correct: 0,
+                explanation: "The whole passage focuses on how the sun provides a clean source of solar energy."
+            },
+            {
+                id: 14,
+                tier: 3,
+                tierName: "Tier 3: Longer Paragraphs",
+                text: "Exercise keeps your body strong and healthy. Activities like running, swimming, and jumping rope improve your physical fitness. Exercise releases chemical signals that make you feel happy and relaxed. Doing 30 minutes of activity daily keeps you active.",
+                clueText: "<span class='clue-highlight'>Exercise keeps your body strong and healthy.</span> Running and swimming improve physical fitness.",
+                prompt: "What is the main idea?",
+                options: [
+                    "Jumping rope on concrete",
+                    "Sitting quietly on a couch",
+                    "Why daily exercise keeps your body healthy", // Correct (C)
+                    "Drinking cold fruit juice"
+                ],
+                correct: 2,
+                explanation: "The paragraph summarizes why regular exercise keeps your heart and body healthy."
+            },
+            {
+                id: 15,
+                tier: 3,
+                tierName: "Tier 3: Longer Paragraphs",
+                text: "Gardening teaches children valuable life skills. Planting seeds requires patience while waiting for sprouts to appear. Watering plants daily teaches responsibility and care. Harvesting home-grown vegetables gives kids a sense of pride.",
+                clueText: "<span class='clue-highlight'>Gardening teaches children valuable life skills.</span> It teaches patience, responsibility, and care.",
+                prompt: "What is the key takeaway of this story?",
+                options: [
+                    "Buying green plastic pots",
+                    "Eating fresh red tomatoes",
+                    "Playing games on a computer",
+                    "Gardening teaches children valuable life skills" // Correct (D)
+                ],
+                correct: 3,
+                explanation: "The key takeaway is that gardening helps children learn important life skills like patience and care."
+            }
+        ];
+
+        // State variables
+        let player = {
+            avatar: "⏱️",
+            name: "",
+            grade: "",
+            lrn: "",
+            timerSetting: 180, // in seconds (default 3 mins)
+            xp: 0,
+            streak: 0,
+            startTime: null,
+            endTime: null
+        };
+
+        let currentIdx = 0;
+        let userAnswers = new Array(gameItems.length).fill(null);
+        let hintsUsed = 0;
+        let isHintActive = false;
+        let sfxEnabled = true;
+        let ttsEnabled = true;
+
+        // Timer variables
+        let timerInterval = null;
+        let timeRemaining = 0; // seconds remaining for countdown
+        let timeElapsed = 0;   // seconds elapsed for untimed mode
+
+        const synth = window.speechSynthesis;
+
+        // Web Audio API Sound Generator
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!sfxEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.1);
+                    osc.frequency.setValueAtTime(783.99, now + 0.2);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.setValueAtTime(160, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(750, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + (i * 0.12));
+                        g.gain.setValueAtTime(0.25, now + (i * 0.12));
+                        g.gain.exponentialRampToValueAtTime(0.01, now + (i * 0.12) + 0.3);
+                        o.start(now + (i * 0.12));
+                        o.stop(now + (i * 0.12) + 0.3);
+                    });
+                }
+            } catch (e) {
+                console.log("Audio play error", e);
+            }
+        }
+
+        function selectAvatar(emoji) {
+            playSound('click');
+            player.avatar = emoji;
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                if (el.getAttribute('data-avatar') === emoji) {
+                    el.classList.add('selected');
+                } else {
+                    el.classList.remove('selected');
+                }
+            });
+        }
+
+        // Start Game & Timer Initialization
+        function startGame(e) {
+            e.preventDefault();
+            playSound('click');
+
+            player.name = document.getElementById('regName').value.trim() || 'Student';
+            player.grade = document.getElementById('regGrade').value.trim() || 'General';
+            player.lrn = document.getElementById('regLRN').value.trim() || 'N/A';
+            
+            const timerVal = document.querySelector('input[name="timerMode"]:checked').value;
+            player.timerSetting = parseInt(timerVal, 10);
+            player.startTime = new Date();
+
+            // Set HUD Info
+            document.getElementById('hudAvatar').innerText = player.avatar;
+            document.getElementById('hudName').innerText = player.name;
+            document.getElementById('hudMeta').innerText = player.grade;
+
+            document.getElementById('registrationScreen').classList.add('hidden');
+            document.getElementById('gameplayScreen').classList.remove('hidden');
+
+            // Start Timer
+            initTimer();
+
+            renderItem();
+        }
+
+        function initTimer() {
+            clearInterval(timerInterval);
+
+            if (player.timerSetting > 0) {
+                timeRemaining = player.timerSetting;
+                updateTimerDisplay(timeRemaining);
+
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay(timeRemaining);
+
+                    // Warning animation for last 30 seconds
+                    const container = document.getElementById('timerContainer');
+                    if (timeRemaining <= 30 && timeRemaining > 0) {
+                        container.classList.add('timer-warning');
+                    }
+
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        finishGame();
+                    }
+                }, 1000);
+            } else {
+                // Untimed Stopwatch Mode
+                timeElapsed = 0;
+                updateTimerDisplay(timeElapsed);
+
+                timerInterval = setInterval(() => {
+                    timeElapsed++;
+                    updateTimerDisplay(timeElapsed);
+                }, 1000);
+            }
+        }
+
+        function updateTimerDisplay(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const formatted = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            document.getElementById('timerDisplay').innerText = formatted;
+        }
+
+        function renderItem() {
+            const item = gameItems[currentIdx];
+
+            document.getElementById('levelBadge').innerText = item.tierName;
+            document.getElementById('currentNum').innerText = currentIdx + 1;
+
+            const progressPct = ((currentIdx + 1) / gameItems.length) * 100;
+            document.getElementById('gameProgress').style.width = `${progressPct}%`;
+
+            const passageEl = document.getElementById('passageText');
+            if (isHintActive) {
+                passageEl.innerHTML = item.clueText;
+            } else {
+                passageEl.innerText = item.text;
+            }
+
+            document.getElementById('questionPrompt').innerText = item.prompt;
+
+            // Render 4 options A-D
+            const grid = document.getElementById('optionsGrid');
+            grid.innerHTML = '';
+
+            item.options.forEach((optText, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn bg-white text-slate-800 p-4 rounded-2xl font-bold text-left text-base flex items-center gap-3 shadow-sm";
+                btn.onclick = () => selectOption(i);
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 flex items-center justify-center font-black shrink-0">
+                        ${String.fromCharCode(65 + i)}
+                    </span>
+                    <span>${optText}</span>
+                `;
+                grid.appendChild(btn);
+            });
+
+            const hintBtnText = document.getElementById('hintBtnText');
+            hintBtnText.innerText = isHintActive ? "Hide Clues" : "Highlight Clues";
+
+            if (ttsEnabled) {
+                setTimeout(() => readCurrentPassage(), 300);
+            }
+        }
+
+        function toggleClueHighlight() {
+            playSound('click');
+            if (!isHintActive) {
+                hintsUsed++;
+            }
+            isHintActive = !isHintActive;
+            renderItem();
+        }
+
+        function toggleTTS() {
+            ttsEnabled = !ttsEnabled;
+            const icon = document.getElementById('ttsIcon');
+            const text = document.getElementById('ttsText');
+
+            if (ttsEnabled) {
+                icon.className = "fa-solid fa-headset text-sky-400";
+                text.innerText = "Voice: On";
+                readCurrentPassage();
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                text.innerText = "Voice: Off";
+                synth.cancel();
+            }
+        }
+
+        function toggleSFX() {
+            sfxEnabled = !sfxEnabled;
+            const icon = document.getElementById('sfxIcon');
+            const text = document.getElementById('sfxText');
+
+            if (sfxEnabled) {
+                icon.className = "fa-solid fa-volume-high text-amber-400";
+                text.innerText = "SFX: On";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                text.innerText = "SFX: Off";
+            }
+        }
+
+        function readCurrentPassage() {
+            if (!('speechSynthesis' in window)) return;
+            synth.cancel();
+
+            const item = gameItems[currentIdx];
+            let choicesStr = item.options.map((opt, i) => `Option ${String.fromCharCode(65 + i)}: ${opt}`).join(". ");
+            const speechText = `${item.text}. Question: ${item.prompt}. ${choicesStr}`;
+
+            const utterance = new SpeechSynthesisUtterance(speechText);
+            utterance.rate = 0.85;
+            utterance.pitch = 1.0;
+            synth.speak(utterance);
+        }
+
+        function selectOption(index) {
+            synth.cancel();
+            const item = gameItems[currentIdx];
+            const isCorrect = index === item.correct;
+
+            userAnswers[currentIdx] = index;
+
+            const modal = document.getElementById('feedbackModal');
+            const box = document.getElementById('feedbackBox');
+            const icon = document.getElementById('feedbackIcon');
+            const title = document.getElementById('feedbackTitle');
+            const desc = document.getElementById('feedbackDesc');
+            const exp = document.getElementById('feedbackExplanation');
+
+            if (isCorrect) {
+                playSound('correct');
+                player.streak++;
+                player.xp += 100 + (player.streak * 10);
+
+                box.className = "bg-white text-slate-900 rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border-4 border-emerald-400";
+                icon.className = "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-emerald-100 text-emerald-600";
+                icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                title.innerText = "Correct! Great Job!";
+                title.className = "text-2xl font-black text-emerald-600";
+                desc.innerText = `+${100 + (player.streak * 10)} XP Earned! ${player.streak > 1 ? player.streak + 'x Streak Bonus!' : ''}`;
+            } else {
+                playSound('wrong');
+                player.streak = 0;
+
+                box.className = "bg-white text-slate-900 rounded-3xl p-6 md:p-8 max-w-lg w-full space-y-4 shadow-2xl border-4 border-rose-400";
+                icon.className = "w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl bg-rose-100 text-rose-600";
+                icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                title.innerText = "Keep Trying!";
+                title.className = "text-2xl font-black text-rose-600";
+                desc.innerText = `Correct Answer: Option ${String.fromCharCode(65 + item.correct)}`;
+            }
+
+            exp.innerText = item.explanation;
+
+            document.getElementById('hudXP').innerText = `${player.xp} XP`;
+            document.getElementById('hudStreak').innerText = `${player.streak}x Streak`;
+
+            modal.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            document.getElementById('feedbackModal').classList.add('hidden');
+            isHintActive = false;
+
+            if (currentIdx < gameItems.length - 1) {
+                currentIdx++;
+                renderItem();
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            clearInterval(timerInterval);
+            synth.cancel();
+            player.endTime = new Date();
+
+            playSound('win');
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            document.getElementById('gameplayScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            let totalCorrect = 0;
+            let t1Correct = 0, t1Total = 5;
+            let t2Correct = 0, t2Total = 5;
+            let t3Correct = 0, t3Total = 5;
+
+            userAnswers.forEach((ans, idx) => {
+                const isCorrect = ans === gameItems[idx].correct;
+                if (isCorrect) {
+                    totalCorrect++;
+                    if (idx < 5) t1Correct++;
+                    else if (idx < 10) t2Correct++;
+                    else t3Correct++;
+                }
+            });
+
+            const scorePct = Math.round((totalCorrect / gameItems.length) * 100);
+
+            // Time calculation
+            const diffMs = player.endTime - player.startTime;
+            const totalSecs = Math.floor(diffMs / 1000);
+            const mins = Math.floor(totalSecs / 60);
+            const secs = totalSecs % 60;
+
+            // Certificate Render
+            document.getElementById('dashAvatar').innerText = player.avatar;
+            document.getElementById('dashName').innerText = player.name;
+            document.getElementById('dashMeta').innerText = `${player.grade} | LRN: ${player.lrn}`;
+            document.getElementById('dashDate').innerText = player.endTime.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            document.getElementById('dashScore').innerText = `${scorePct}%`;
+            document.getElementById('dashScoreFraction').innerText = `${totalCorrect} / ${gameItems.length} Correct`;
+            document.getElementById('dashXP').innerText = player.xp;
+            document.getElementById('dashTime').innerText = `${mins}m ${secs}s`;
+            document.getElementById('dashHints').innerText = `${hintsUsed} Clues Highlighted`;
+
+            // Badge & Proficiency Level
+            const badge = document.getElementById('dashLevelBadge');
+            const desc = document.getElementById('dashLevelDesc');
+            if (scorePct >= 80) {
+                badge.className = "my-1.5 px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 inline-block";
+                badge.innerText = "Independent Reader";
+                desc.innerText = "Strong main idea extraction mastery";
+            } else if (scorePct >= 50) {
+                badge.className = "my-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300 inline-block";
+                badge.innerText = "Instructional Reader";
+                desc.innerText = "Making progress; needs guided support";
+            } else {
+                badge.className = "my-1.5 px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300 inline-block";
+                badge.innerText = "Frustration Reader";
+                desc.innerText = "Requires direct scaffolding & intervention";
+            }
+
+            // Tier Progress Bars
+            const p1 = Math.round((t1Correct / t1Total) * 100);
+            const p2 = Math.round((t2Correct / t2Total) * 100);
+            const p3 = Math.round((t3Correct / t3Total) * 100);
+
+            document.getElementById('tier1Text').innerText = `${t1Correct}/${t1Total} (${p1}%)`;
+            document.getElementById('tier1Bar').style.width = `${p1}%`;
+
+            document.getElementById('tier2Text').innerText = `${t2Correct}/${t2Total} (${p2}%)`;
+            document.getElementById('tier2Bar').style.width = `${p2}%`;
+
+            document.getElementById('tier3Text').innerText = `${t3Correct}/${t3Total} (${p3}%)`;
+            document.getElementById('tier3Bar').style.width = `${p3}%`;
+
+            // Diagnostic feedback
+            const diag = document.getElementById('teacherDiagnostic');
+            if (scorePct >= 80) {
+                diag.innerHTML = `<strong><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Diagnostic Summary:</strong> ${player.name} mastered identifying main ideas across sentence and paragraph formats under time constraints. Ready for advanced implied main idea tasks.`;
+            } else if (scorePct >= 50) {
+                diag.innerHTML = `<strong><i class="fa-solid fa-circle-exclamation text-amber-600 mr-1"></i> Diagnostic Summary:</strong> ${player.name} handled single-sentence items effectively but encountered difficulty distinguishing subtle distractors in longer passages. Recommend continued practice with graphic organizers.`;
+            } else {
+                diag.innerHTML = `<strong><i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1"></i> Diagnostic Summary:</strong> ${player.name} is performing at frustration level. Recommend untimed stopwatch sessions, visual text chunking, and direct 1-on-1 guided reading.`;
+            }
+        }
+
+        function downloadCSV() {
+            playSound('click');
+            let totalCorrect = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === gameItems[idx].correct) totalCorrect++;
+            });
+            const scorePct = Math.round((totalCorrect / gameItems.length) * 100);
+
+            let csv = [];
+            csv.push(["MAIN IDEA QUEST TIME CHALLENGE - SCORE REPORT"]);
+            csv.push(["Student Name", player.name]);
+            csv.push(["Grade & Section", player.grade]);
+            csv.push(["LRN / Student ID", player.lrn]);
+            csv.push(["Timer Mode Setting", player.timerSetting > 0 ? `${player.timerSetting / 60} Mins` : "Untimed Mode"]);
+            csv.push(["Date Completed", player.endTime.toLocaleString()]);
+            csv.push(["Total Score", `${totalCorrect} / 15`]);
+            csv.push(["Percentage Score", `${scorePct}%`]);
+            csv.push(["XP Earned", player.xp]);
+            csv.push(["Clue Highlights Used", hintsUsed]);
+            csv.push([]);
+
+            csv.push(["Item #", "Tier Level", "Passage Context", "Selected Option", "Selected Text", "Correct Option", "Correct Text", "Result"]);
+
+            gameItems.forEach((item, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === item.correct;
+                const userLetter = userAns !== null ? String.fromCharCode(65 + userAns) : "N/A";
+                const userText = userAns !== null ? `"${item.options[userAns].replace(/"/g, '""')}"` : '"No Answer / Time Expired"';
+                const correctLetter = String.fromCharCode(65 + item.correct);
+                const correctText = `"${item.options[item.correct].replace(/"/g, '""')}"`;
+                const passageText = `"${item.text.replace(/"/g, '""')}"`;
+
+                csv.push([
+                    idx + 1,
+                    `"${item.tierName}"`,
+                    passageText,
+                    userLetter,
+                    userText,
+                    correctLetter,
+                    correctText,
+                    isCorrect ? "Correct" : "Incorrect"
+                ]);
+            });
+
+            const csvString = csv.map(row => row.join(",")).join("\n");
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+
+            const safeName = player.name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            link.setAttribute("download", `MainIdea_TimeChallenge_${safeName}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printCertificate() {
+            playSound('click');
+            window.print();
+        }
+
+        function restartGame() {
+            playSound('click');
+            clearInterval(timerInterval);
+            currentIdx = 0;
+            userAnswers = new Array(gameItems.length).fill(null);
+            hintsUsed = 0;
+            isHintActive = false;
+            player.xp = 0;
+            player.streak = 0;
+
+            document.getElementById('hudXP').innerText = "0 XP";
+            document.getElementById('hudStreak').innerText = "0x Streak";
+            document.getElementById('timerContainer').classList.remove('timer-warning');
+
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('registrationScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

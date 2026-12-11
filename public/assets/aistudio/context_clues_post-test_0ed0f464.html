@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Context Clues Post-Test</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --border: #e2e8f0;
+            --correct: #15803d;
+            --correct-bg: #f0fdf4;
+            --incorrect: #b91c1c;
+            --incorrect-bg: #fef2f2;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .instructions {
+            background-color: #f0f9ff;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+        }
+
+        .target-word {
+            text-decoration: underline;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        #results {
+            display: none;
+            text-align: center;
+            background: #f0f9ff;
+            border: 2px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+
+        #results h2 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .score-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Feedback Styling */
+        .feedback {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .correct-answer {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct);
+            color: var(--correct);
+        }
+
+        .incorrect-answer {
+            background-color: var(--incorrect-bg);
+            border: 1px solid var(--incorrect);
+            color: var(--incorrect);
+        }
+
+        .type-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Context Clues Post-Test</h1>
+        <p>Grade 7 Language Arts Assessment</p>
+    </header>
+
+    <div class="instructions">
+        <strong>Instructions:</strong> Read each sentence carefully. Use context clues (definition, synonym, antonym, example, or inference) to determine the meaning of the underlined word. Select the best answer for each item.
+    </div>
+
+    <div id="results">
+        <h2>Post-Test Completed!</h2>
+        <p class="score-text">Your Final Score: <span id="score-val">0</span> / 25</p>
+        <p id="score-message"></p>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="button" class="btn-submit" onclick="gradeQuiz()">Submit Post-Test</button>
+    </form>
+</div>
+
+<script>
+const quizData = [
+    // Definition / Restatement (1-5)
+    {
+        type: "Definition / Restatement",
+        question: "The country achieved <span class='target-word'>autonomy</span> after years of effort, allowing the nation to govern itself independently.",
+        options: ["Wealth and prosperity", "Self-government and independence", "Military weakness", "Total peace"],
+        answer: 1,
+        explanation: "The clause 'allowing the nation to govern itself independently' directly defines autonomy."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "The speaker shared an <span class='target-word'>anecdote</span>, which is a short, interesting story about a real incident.",
+        options: ["A long fictional novel", "A short real-life story", "A mathematical equation", "A musical performance"],
+        answer: 1,
+        explanation: "The phrase after the comma explicitly defines an anecdote as 'a short, interesting story about a real incident'."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "She demonstrated remarkable <span class='target-word'>resilience</span>—the ability to recover quickly from difficult setbacks.",
+        options: ["Fear of failure", "Ability to bounce back", "Physical strength", "Stubbornness"],
+        answer: 1,
+        explanation: "The dash defines resilience as 'the ability to recover quickly from difficult setbacks'."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "The museum exhibited ancient <span class='target-word'>artifacts</span>, or objects created by humans from past cultures.",
+        options: ["Human-made objects from the past", "Natural rock formations", "Prehistoric animal bones", "Modern paintings"],
+        answer: 0,
+        explanation: "The restatement after 'or' defines artifacts as objects created by humans from past cultures."
+    },
+    {
+        type: "Definition / Restatement",
+        question: "Hiking near the cliff edge was <span class='target-word'>perilous</span>—in other words, extremely dangerous and full of risk.",
+        options: ["Exciting and fun", "Easy and simple", "Extremely dangerous", "Long and tiring"],
+        answer: 2,
+        explanation: "The restatement introduced by 'in other words' defines perilous as 'extremely dangerous and full of risk'."
+    },
+
+    // Synonym Clues (6-10)
+    {
+        type: "Synonym Clue",
+        question: "His <span class='target-word'>arrogant</span> behavior turned off his peers, who disliked how boastful he acted about his accomplishments.",
+        options: ["Shy", "Boastful", "Kind", "Generous"],
+        answer: 1,
+        explanation: "'Boastful' acts as a direct synonym clue for 'arrogant'."
+    },
+    {
+        type: "Synonym Clue",
+        question: "The earthquake caused <span class='target-word'>extensive</span> destruction, leaving behind widespread damage across four cities.",
+        options: ["Widespread", "Minor", "Temporary", "Unusual"],
+        answer: 0,
+        explanation: "'Widespread' serves as a synonym describing the scale of destruction."
+    },
+    {
+        type: "Synonym Clue",
+        question: "The young kitten was <span class='target-word'>timid</span> in new environments, remaining shy until it became familiar with the room.",
+        options: ["Brave", "Playful", "Shy", "Loud"],
+        answer: 2,
+        explanation: "'Shy' is used later in the sentence as a synonym for 'timid'."
+    },
+    {
+        type: "Synonym Clue",
+        question: "She felt <span class='target-word'>apprehensive</span> about her upcoming presentation, feeling nervous about speaking in public.",
+        options: ["Nervous", "Confident", "Angry", "Bored"],
+        answer: 0,
+        explanation: "'Nervous' functions as a synonym context clue for 'apprehensive'."
+    },
+    {
+        type: "Synonym Clue",
+        question: "The artist painted with <span class='target-word'>vivid</span> pigments, using bright and striking colors throughout the canvas.",
+        options: ["Dull", "Bright", "Dark", "Faded"],
+        answer: 1,
+        explanation: "'Bright' serves as a synonym clue indicating the meaning of 'vivid'."
+    },
+
+    // Antonym / Contrast Clues (11-15)
+    {
+        type: "Antonym / Contrast Clue",
+        question: "The host expected the event to be <span class='target-word'>chaotic</span>, but the guests remained calm and orderly.",
+        options: ["Disorganized and disorderly", "Peaceful", "Short", "Quiet"],
+        answer: 0,
+        explanation: "The word 'but' contrasts chaotic with 'calm and orderly'."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "Rather than giving a <span class='target-word'>vague</span> response, the witness gave specific and detailed answers.",
+        options: ["Clear", "Unclear / Imprecise", "Honest", "Quick"],
+        answer: 1,
+        explanation: "'Rather than' contrasts vague with 'specific and detailed'."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "Although the medicine's relief is usually <span class='target-word'>temporary</span>, in rare instances the cure is permanent.",
+        options: ["Short-term / Brief", "Forever", "Dangerous", "Painful"],
+        answer: 0,
+        explanation: "'Although' contrasts temporary with 'permanent'."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "The palace was grand and luxurious, whereas the surrounding homes were <span class='target-word'>modest</span> and plain.",
+        options: ["Fancy", "Simple / Plain", "Huge", "Expensive"],
+        answer: 1,
+        explanation: "'Whereas' contrasts modest with 'grand and luxurious', linking it to 'plain'."
+    },
+    {
+        type: "Antonym / Contrast Clue",
+        question: "Refusing to accept <span class='target-word'>mediocre</span> work, the manager demanded top-quality excellence from the team.",
+        options: ["Outstanding", "Average or poor", "Creative", "Fast"],
+        answer: 1,
+        explanation: "Demanding 'top-quality excellence' contrasts directly with accepting 'mediocre' work."
+    },
+
+    // Example Clues (16-20)
+    {
+        type: "Example Clue",
+        question: "Humans rely on various <span class='target-word'>appendages</span>, such as arms, legs, fingers, and toes, to perform daily tasks.",
+        options: ["Internal organs", "External body limbs", "Sensory organs", "Mind functions"],
+        answer: 1,
+        explanation: "Arms, legs, fingers, and toes are specific examples of body limbs/appendages."
+    },
+    {
+        type: "Example Clue",
+        question: "Kitchen <span class='target-word'>utensils</span>, including spatulas, whisks, tongs, and ladles, were organized in the drawer.",
+        options: ["Electrical appliances", "Handheld tools for cooking", "Glassware items", "Cleaning chemicals"],
+        answer: 1,
+        explanation: "Spatulas, whisks, tongs, and ladles are handheld cooking tools."
+    },
+    {
+        type: "Example Clue",
+        question: "The store imports fine <span class='target-word'>textiles</span>, like silk, cotton, wool, and linen fabrics.",
+        options: ["Woven fabrics / Cloth", "Precious metals", "Spices", "Wooden furniture"],
+        answer: 0,
+        explanation: "Silk, cotton, wool, and linen are examples of woven fabrics or textiles."
+    },
+    {
+        type: "Example Clue",
+        question: "The area experiences different forms of <span class='target-word'>precipitation</span>, such as rain, snow, sleet, and hail.",
+        options: ["Wind conditions", "Moisture falling from clouds", "Cloud formations", "Temperature changes"],
+        answer: 1,
+        explanation: "Rain, snow, sleet, and hail are all forms of precipitation."
+    },
+    {
+        type: "Example Clue",
+        question: "Scientists study <span class='target-word'>biodiversity</span> by researching various species, such as mammals, reptiles, fungi, and plants.",
+        options: ["Rock structures", "Variety of living organisms", "Weather patterns", "Ocean currents"],
+        answer: 1,
+        explanation: "Mammals, reptiles, fungi, and plants show the variety of living life (biodiversity)."
+    },
+
+    // General Logic / Inference (21-25)
+    {
+        type: "Inference Clue",
+        question: "The flood waters began to <span class='target-word'>overflow</span> the riverbank, rushing into nearby streets and homes.",
+        options: ["Spill over the sides", "Dry up completely", "Freeze into ice", "Turn clear"],
+        answer: 0,
+        explanation: "Water rushing into nearby streets logically implies the river spilled over its banks."
+    },
+    {
+        type: "Inference Clue",
+        question: "The principal decided to <span class='target-word'>alter</span> the schedule after many teachers voiced concerns about overlapping classes.",
+        options: ["Keep the same", "Change or modify", "Cancel permanently", "Ignore"],
+        answer: 1,
+        explanation: "Voicing concerns about overlapping classes logically leads to changing/altering the schedule."
+    },
+    {
+        type: "Inference Clue",
+        question: "The stone fortress remained <span class='target-word'>intact</span> even after enduring centuries of harsh storms and heavy attacks.",
+        options: ["Destroyed", "Unbroken and whole", "Rebuilt", "Hidden"],
+        answer: 1,
+        explanation: "Enduring storms and attacks while remaining 'even after' implies it stayed whole/unbroken."
+    },
+    {
+        type: "Inference Clue",
+        question: "The teacher had to <span class='target-word'>intervene</span> when the heated argument between two students threatened to become physical.",
+        options: ["Step in to stop it", "Walk away", "Applaud", "Watch silently"],
+        answer: 0,
+        explanation: "A heated argument turning physical requires authority figures to step in/intervene."
+    },
+    {
+        type: "Inference Clue",
+        question: "After losing three games in a row, the coach gave a speech to <span class='target-word'>motivate</span> the team before the finals.",
+        options: ["Discourage", "Inspire and encourage", "Punish", "Confuse"],
+        answer: 1,
+        explanation: "Giving a speech after repeated losses before finals logically aims to inspire/motivate."
+    }
+];
+
+function renderQuiz() {
+    const container = document.getElementById('questions-container');
+    container.innerHTML = quizData.map((item, qIndex) => `
+        <div class="question-card" id="q-card-${qIndex}">
+            <span class="type-badge">${item.type}</span>
+            <div class="question-title">${qIndex + 1}. ${item.question}</div>
+            <div class="options">
+                ${item.options.map((opt, oIndex) => `
+                    <label class="option-label">
+                        <input type="radio" name="question-${qIndex}" value="${oIndex}">
+                        ${opt}
+                    </label>
+                `).join('')}
+            </div>
+            <div class="feedback" id="feedback-${qIndex}"></div>
+        </div>
+    `).join('');
+}
+
+function gradeQuiz() {
+    let score = 0;
+
+    quizData.forEach((item, index) => {
+        const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+        const feedbackEl = document.getElementById(`feedback-${index}`);
+        
+        if (selected) {
+            const userChoice = parseInt(selected.value);
+            if (userChoice === item.answer) {
+                score++;
+                feedbackEl.className = "feedback correct-answer";
+                feedbackEl.innerHTML = `<strong>Correct!</strong> ${item.explanation}`;
+            } else {
+                feedbackEl.className = "feedback incorrect-answer";
+                feedbackEl.innerHTML = `<strong>Incorrect.</strong> Correct answer: <em>${item.options[item.answer]}</em>.<br>${item.explanation}`;
+            }
+        } else {
+            feedbackEl.className = "feedback incorrect-answer";
+            feedbackEl.innerHTML = `<strong>Not Answered.</strong> Correct answer: <em>${item.options[item.answer]}</em>.<br>${item.explanation}`;
+        }
+        feedbackEl.style.display = "block";
+    });
+
+    const resultsDiv = document.getElementById('results');
+    document.getElementById('score-val').innerText = score;
+    
+    const msg = document.getElementById('score-message');
+    if (score >= 22) {
+        msg.innerText = "Outstanding mastery! You've mastered context clue strategies.";
+    } else if (score >= 17) {
+        msg.innerText = "Good job! You have a solid understanding of context clues.";
+    } else {
+        msg.innerText = "Review the feedback below to see which context clue strategies need extra practice.";
+    }
+
+    resultsDiv.style.display = "block";
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initialize quiz on load
+window.onload = renderQuiz;
+</script>
+
+</body>
+</html>

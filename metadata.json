@@ -1,0 +1,6 @@
+{
+  "name": "JHS Reading Hub: Main Idea Mastery",
+  "description": "A unified Junior High School reading comprehension portal featuring pre-assessment, targeted intervention, interactive quests, timed challenges, and post-assessment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
